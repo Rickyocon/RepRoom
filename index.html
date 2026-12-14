@@ -19,7 +19,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f2f2ef,#0c0e11);--card:light-dark(#fff,#16191e);--card2:light-dark(#f6f6f3,#1d2127);--ink:light-dark(#121417,#f1f1ee);--mut:light-dark(#686d75,#9399a2);--line:light-dark(#e3e3de,#272b32);--acc:#ff5a1f;--acc-ink:#fff;--accs:light-dark(#fff0e8,#2b1810);--band:#14181e;--band-ink:#f4f4f1;--blue:light-dark(#2563c9,#7fb0ff);--hd:'Barlow Condensed',Impact,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{min-height:calc(100% + env(safe-area-inset-top))}
+html.pwa nav.tabs,html.pwa #mini,html.pwa #rest{transform:translateY(var(--gap,0px))}
 nav.tabs{bottom:0;padding-bottom:max(env(safe-area-inset-bottom),6px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -203,6 +203,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
+const APPV='1.2 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -1162,7 +1163,8 @@ function settingsBody(first){const st=ST();return `${first?`<p style="margin-top
   <div class="field"><span>Rest timer sound</span><div class="chips"><button class="chip" data-a="sound" aria-pressed="${st.sound}">${st.sound?'On':'Off'}</button></div></div>
   <div class="field"><span>Your data</span><p class="sm" style="margin:0">Everything is saved privately on this device. Accounts with sync across devices are coming soon; until then, download a backup now and then.</p></div>
   <div class="field"><span>Backup</span><div class="row"><button class="btn sp" data-a="export">${I('down',18)} Download backup</button><button class="btn sp" data-a="import">Restore</button></div><button class="btn sm ghost" data-a="exportCopy" style="justify-self:start">${I('copy',16)} Copy backup as text</button></div>
-  <p class="xs mut">RepRoom is for general fitness tracking and isn't medical advice. Check with a doctor before starting a new program, especially with an injury.</p>`}`}
+  <p class="xs mut">RepRoom is for general fitness tracking and isn't medical advice. Check with a doctor before starting a new program, especially with an injury.</p>
+  <p class="xs mut">Version ${APPV}</p>`}`}
 function settingsSheet(first){
   const d=sheet(first?'Welcome to RepRoom':'Settings',settingsBody(first),first?`<button class="btn pri" id="onbgo">Next: build my program</button>`:`<button class="btn pri" data-a="closeSheet">Done</button>`);
   d._set=true;
@@ -1348,6 +1350,9 @@ window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rEnd)tickRest()});
 window.__hi={exById,allEx};
 (async()=>{await loadState();route();renderActive();afterLoad()})();
+(function(){const st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!st)return;const h=document.documentElement;h.classList.add('pwa');
+function fit(){const land=matchMedia('(orientation: landscape)').matches;const sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);const n=document.querySelector('nav.tabs');if(!n)return;const cur=parseFloat(h.style.getPropertyValue('--gap'))||0;const b=n.getBoundingClientRect().bottom-cur;const gap=Math.max(0,Math.min(80,Math.round(sh-b)));if(gap!==cur)h.style.setProperty('--gap',gap+'px')}
+fit();['resize','scroll','orientationchange','pageshow'].forEach(e=>addEventListener(e,fit,{passive:true}));if(window.visualViewport)visualViewport.addEventListener('resize',fit);setTimeout(fit,300);setTimeout(fit,1200)})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
