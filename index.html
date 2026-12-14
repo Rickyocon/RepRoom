@@ -19,7 +19,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#f2f2ef,#0c0e11);--card:light-dark(#fff,#16191e);--card2:light-dark(#f6f6f3,#1d2127);--ink:light-dark(#121417,#f1f1ee);--mut:light-dark(#686d75,#9399a2);--line:light-dark(#e3e3de,#272b32);--acc:#ff5a1f;--acc-ink:#fff;--accs:light-dark(#fff0e8,#2b1810);--band:#14181e;--band-ink:#f4f4f1;--blue:light-dark(#2563c9,#7fb0ff);--hd:'Barlow Condensed',Impact,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html{min-height:calc(100% + env(safe-area-inset-top))}
+nav.tabs{bottom:0;padding-bottom:max(env(safe-area-inset-bottom),6px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
