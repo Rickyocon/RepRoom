@@ -203,7 +203,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='1.4 · Dec 14';
+const APPV='1.5 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -586,9 +586,9 @@ function saveActive(now){S.activeU=Date.now();persist();clearTimeout(actT);if(no
 // Data always lives on this device (IndexedDB). When signed in, every change is also written to
 // Firestore at users/<uid>/<kind>/<id> as {u, su, j}: u = edit time (newest wins), su = server time
 // (used to fetch only what changed since last time), j = the item as JSON.
-const FBCFG=null; // Firebase web config goes here
+const FBCFG={apiKey:'AIzaSyCBXuaQ2WFQe6z1-IEHq-JoO4j_iYYUIfM',authDomain:'reproom-f88f1.firebaseapp.com',projectId:'reproom-f88f1',storageBucket:'reproom-f88f1.firebasestorage.app',messagingSenderId:'1062603823902',appId:'1:1062603823902:web:3b472ee6f91e75fbf1470f'};
 const EMU=/[?&]emu=1/.test(location.search);
-const CFG=FBCFG||(EMU?{apiKey:'demo-key',authDomain:'demo-reproom.firebaseapp.com',projectId:'demo-reproom',appId:'demo'}:null);
+const CFG=EMU?({apiKey:'demo-key',authDomain:'demo-reproom.firebaseapp.com',projectId:'demo-reproom',appId:'demo'}):FBCFG;
 let sync='local',fauth=null,fdb=null,user=null,unsubs=[],flushing=false,flushT,fbLoad=null,dseq=0;
 const R={};let remoteReady=new Set();
 function push(k,id){if(!S.acct)return;S.dirty=S.dirty||{};S.dirty[k+'|'+id]=++dseq+Date.now();clearTimeout(flushT);flushT=setTimeout(flush,800);if(user)setSync('wait')}
