@@ -204,7 +204,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.1 · Dec 14';
+const APPV='2.2 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -473,7 +473,7 @@ const EXRAW2=[
 ['sled_push','Sled Push','Full body','sled','wt','power hiit','Arms long, drive with short powerful steps.'],
 ['sled_pull','Sled Backward Drag','Quads','sled','wt','quad','Walk backward, stay low.'],
 // dumbbell extras
-['db_single_bench','Single-Arm Dumbbell Bench','Chest','db bench','w','hpush2 core','One bell, resist twisting.'],
+['db_single_bench','Single-Arm Dumbbell Bench','Chest','db bench','w','hpush2','One bell, resist twisting.'],
 ['db_zpress','Dumbbell Z-Press','Shoulders','db','w','vpush2','Sit on the floor legs straight, press overhead.'],
 ['db_cross_hammer','Cross-Body Hammer Curl','Biceps','db','w','bi','Curl across your body toward the opposite shoulder.'],
 ['db_wrist','Dumbbell Wrist Curl','Forearms','db bench','w','forearm','Forearms on the bench, curl the wrist up.'],
@@ -1148,6 +1148,35 @@ function starterSheet(s){const miss=stMissing(s);
   $('#stgo',d).onclick=()=>{startFrom(tpl())};
   const ap=activeProg();if(ap){const b=document.createElement('button');b.className='btn full';b.style.marginTop='12px';b.innerHTML=I('plus',18)+' Add to my program';b.onclick=()=>{addToProg(tpl(),ap);closeSheet();toast(`“${s.name}” added to your program`);render()};$('.sb',d).appendChild(b)}}
 
+
+/* ---------- single-template generator ---------- */
+const FOCUS={full:['Full Body',[SPL.fb[0][1],SPL.fb[1][1],SPL.fb[2][1]]],upper:['Upper Body',[SPL.ul[0][1],SPL.ul[2][1]]],lower:['Lower Body',[SPL.ul[1][1],SPL.ul[3][1]]],
+ push:['Push',[SPL.ppl[0][1]]],pull:['Pull',[SPL.ppl[1][1]]],legs:['Legs',[SPL.ppl[2][1]]],
+ chest:['Chest & Triceps',[['hpush','ipush','chest','hpush2','tri','tri','side','chest']]],back:['Back & Biceps',[['vpull','hpull','hpull2','rear','bi','bi','traps','vpull']]],
+ arms:['Shoulders & Arms',[['vpush','side','rear','vpush2','bi','tri','bi','tri']]],glutes:['Glutes & Hamstrings',[['hinge','glute','lunge','ham','glute','hinge2','calf','core']]],
+ core:['Core',[['core','core','core','core','core','core']]]};
+function genOne(o){const cnt={30:4,45:5,60:6,75:7,90:8,120:10}[o.len]||6;const [label,lists]=FOCUS[o.focus];const slots=lists[o.v%lists.length];const v=Math.floor(o.v/lists.length);
+  const used=new Set(),ex=[];let first=true;const L=o.loc;
+  for(const p of slots){if(ex.length>=cnt)break;const x=pick(p,v+ex.length*(o.focus==='core'?1:0),used,o.bw,L);if(!x)continue;used.add(x.id);const sc=scheme(x,p,first&&COMP.has(p),o.goal);if(COMP.has(p))first=false;ex.push({ex:x.id,n:sc.n,lo:sc.lo,hi:sc.hi,rest:sc.rest})}
+  if(o.goal==='lean'&&o.len>=45&&o.focus!=='core'){const f=pick('power',o.v,used,o.bw,L);if(f)ex.push({ex:f.id,n:3,lo:10,hi:12,rest:45})}
+  return {name:label+(ST().where==='both'?(L==='gym'?' · Gym':' · Home'):''),ex,loc:L}}
+function tplGen(){const st=ST();const o={focus:'full',goal:st.goal||'muscle',len:st.len||60,bw:st.bw||'strict',loc:st.where==='gym'?'gym':'home',v:0};
+  const chips=(k,opts)=>`<div class="chips">${opts.map(([v,l])=>`<button class="chip" data-g="${k}" data-v="${v}" aria-pressed="${String(o[k])===String(v)}">${l}</button>`).join('')}</div>`;
+  const body=()=>{const t=genOne(o);return `<p class="sm mut" style="margin-top:0">A single workout built from ${o.loc==='gym'?'your gym\'s':'your'} equipment. Save it as a template and use it whenever you like, no program needed.</p>
+  ${st.where==='both'?`<div class="field"><span>Where</span>${chips('loc',[['home','Home'],['gym','Gym']])}</div>`:''}
+  <div class="field"><span>Focus</span>${chips('focus',Object.entries(FOCUS).map(([k,v])=>[k,v[0]]))}</div>
+  <div class="field"><span>Goal</span>${chips('goal',Object.entries(GOALS))}</div>
+  <div class="field"><span>Session length</span>${chips('len',[[30,'30 min'],[45,'45'],[60,'60'],[75,'75'],[90,'90'],[120,'120']])}</div>
+  <div class="field"><span>Exercise style</span>${chips('bw',[['strict','Equipment only'],['hybrid','Equipment + bodyweight']])}</div>
+  <div class="sec" style="margin-top:18px"><h2>${esc(t.name)}</h2><span class="sm mut">~${estMin(t)} min</span></div>
+  ${t.ex.length?`<div class="list">${t.ex.map(e=>{const x=exById(e.ex);return `<div class="row card" style="padding:10px 12px;gap:12px"><span class="ico">${thumb(x)}</span><div class="sp"><b>${esc(x.name)}</b><div class="xs mut">${x.type==='x'||x.type==='c'?'':e.n+' × '}${esc(targetTxt({...e,sets:{length:e.n}},x))} · ${esc(x.mus)}</div></div></div>`}).join('')}</div>`:`<p class="sm" style="color:var(--acc)">Not enough exercises for this focus with your equipment. Try another focus, or add equipment in Settings.</p>`}
+  <p class="xs mut">Don't love it? Tap Shuffle for a different mix. You can also swap or remove exercises after saving.</p>`};
+  const d=sheet('Generate a template',body(),`<button class="btn" id="tgsh">${I('swap',18)} Shuffle</button><button class="btn pri" id="tgsave">Save template</button>`,{tall:true});
+  d._gen={o,re:()=>{const sb=$('.sb',d),y=sb.scrollTop;sb.innerHTML=body();sb.scrollTop=y}};
+  $('#tgsh',d).onclick=()=>{o.v++;d._gen.re()};
+  $('#tgsave',d).onclick=()=>{const t=genOne(o);if(!t.ex.length){toast('Nothing to save yet');return}const id=nid();let nm=t.name;const names=new Set(live('templates').map(x=>x.name));for(let k=2;names.has(nm);k++)nm=t.name+' '+k;
+    put('templates',{id,name:nm,ex:t.ex,loc:t.loc});closeAllSheets();location.hash='workouts';tab='workouts';render();toast(`“${nm}” saved to My templates`,()=>{del('templates',id);render()})}}
+
 /* ---------- views ---------- */
 let tab='home';
 const TABS=[['home','Home','home'],['workouts','Workouts','tpl'],['history','History','hist'],['progress','Progress','chart'],['exercises','Exercises','db']];
@@ -1187,7 +1216,7 @@ function vWorkouts(){
   <div class="sec"><h2>Program workouts</h2>${ap?`<button class="btn sm" data-a="progMenu" data-id="${ap.id}" aria-label="Program options">${I('dots',18)}</button>`:''}</div>
   ${ap?`<p class="sm mut" style="margin:-6px 0 12px"><b style="color:var(--ink)">${esc(ap.name)}</b> · edits here update your program</p><div class="list">${progTpls(ap).map(([t,tag])=>tplCard(t,tag)).join('')}<button class="btn full" data-a="progAdd">${I('plus')} Add a workout to this program</button></div>`
    :`<div class="card"><p class="sm" style="margin:0 0 10px">You don't have a program yet. Build one and its workouts show up here, ready to view and edit.</p><button class="btn pri sm" data-a="gen">${I('spark',16)} Build my program</button></div>`}
-  <div class="sec"><h2>My templates</h2></div>${mine.length?`<div class="list">${mine.map(t=>tplCard(t)).join('')}</div>`:'<p class="mut sm">Templates you build yourself land here. Tap “Template” to make one, pick a ready-made workout below, or save a finished workout as a template.</p>'}
+  <div class="sec"><h2>My templates</h2></div>${mine.length?`<div class="list">${mine.map(t=>tplCard(t)).join('')}</div>`:`<div class="card"><p class="sm" style="margin:0 0 10px">Rather go at your own pace than follow a program? Make your own workouts here and start them whenever you like.</p><div class="row"><button class="btn pri sm" data-a="tplGen">${I('spark',16)} Generate</button><button class="btn sm" data-a="tplNew">${I('plus',16)} From scratch</button></div></div>`}
   ${startersBlock()}
   ${others.length?`<div class="sec"><h2>Other programs</h2></div>${others.map(p=>`<div class="sec" style="margin-top:8px"><h3 class="sp" style="margin:0">${esc(p.name)}</h3><button class="btn sm" data-a="progMenu" data-id="${p.id}">${I('dots',18)}</button></div><div class="list">${progTpls(p).map(([t,tag])=>tplCard(t,tag)).join('')}</div>`).join('')}`:''}</div>`;
 }
@@ -1516,7 +1545,7 @@ const A={
  terSwap:(b)=>{const ed=top_().el._tpl;ed.sync();const k=+b.closest('.ter').dataset.k;const x=exById(ed.T.ex[k].ex);picker({multi:false,title:'Replace '+x.name,mus:x.mus,onPick:([id])=>{const y=exById(id);const o=ed.T.ex[k];ed.T.ex[k]={...o,ex:id,...(y.type!==x.type?{lo:newWEx(id).lo,hi:newWEx(id).hi,rpe:null}:{})};ed.re()}})},
  delEx:(b)=>confirmBox('Delete this custom exercise? Past workouts keep their sets.','Delete',true).then(ok=>{if(ok){del('exercises',b.dataset.id);closeAllSheets();render()}}),
  wDetail:(b)=>wDetail(b.dataset.id),
- newTpl:()=>tplEditor(null),
+ newTpl:()=>menu('New template',[{label:'Start from scratch',icon:'plus',run:()=>tplEditor(null)},{label:'Generate one from my equipment',icon:'spark',run:()=>tplGen()}]),
  tplMenu:(b)=>{const t=S.templates[b.dataset.id];const p=progOf(t.id),ap=activeProg();const k=p?p.days.indexOf(t.id):-1;
   const mv=d=>{const P=S.programs[p.id];const L=[...P.days];const j=k+d;if(j<0||j>=L.length)return;[L[k],L[j]]=[L[j],L[k]];put('programs',{...P,days:L});render()};
   menu(t.name,[{label:'Start workout',icon:'play',run:()=>startFrom(t,t.pid)},{label:'View details',icon:'tpl',run:()=>tplView(t)},{label:'Edit',icon:'edit',run:()=>tplEditor(t)},
@@ -1525,6 +1554,7 @@ const A={
   {label:'Duplicate as a new template',icon:'copy',run:()=>{put('templates',{...clone(t),id:nid(),pid:null,cond:undefined,name:t.name+' copy'});toast('Copy added to My templates');render()}},
   ...(p?[{label:'Remove from program',icon:'x',run:()=>{const P=S.programs[p.id];put('programs',{...P,days:P.days.filter(x=>x!==t.id),extra:(P.extra||[]).filter(x=>x!==t.id)});put('templates',{...t,pid:null});toast('Removed from program. It\'s now in My templates.');render()}}]:[]),
   {label:'Delete',icon:'trash',danger:true,run:()=>confirmBox(`Delete “${t.name}”?`,'Delete',true).then(ok=>{if(ok){del('templates',t.id);live('programs').forEach(p=>{if(p.days.includes(t.id)||(p.extra||[]).includes(t.id))put('programs',{...p,days:p.days.filter(x=>x!==t.id),extra:(p.extra||[]).filter(x=>x!==t.id)})});render()}})}])},
+ tplGen:()=>tplGen(),tplNew:()=>tplEditor(null),
  tplEdit:(b)=>{const t=S.templates[b.dataset.id];if(t)tplEditor(t)},
  tplView:(b)=>{const t=S.templates[b.dataset.id];if(t&&!t.del)tplView(t)},
  progAdd:()=>{const ap=activeProg();if(!ap)return;const inProg=new Set(live('programs').flatMap(p=>[...p.days,...(p.extra||[])]));const mine=live('templates').filter(t=>!inProg.has(t.id));
