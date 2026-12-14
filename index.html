@@ -73,6 +73,7 @@ textarea.in{padding:10px 12px;min-height:90px}
 .stat b{display:block;font-family:var(--hd);font-size:30px;line-height:1}
 .stat span{font-size:13px;color:var(--mut)}
 /* program days */
+.dz{margin-top:26px;border:1.5px solid #e5484d;border-radius:16px;padding:14px 16px;background:color-mix(in srgb,#e5484d 7%,transparent)}.dz h3{margin:0 0 6px;color:#e5484d;display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.06em;text-transform:uppercase}.btn.danger{background:#e5484d;border-color:#e5484d;color:#fff}.btn.danger:disabled{opacity:.45}.dzl{margin:10px 0;padding-left:20px;display:grid;gap:6px}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:0 0 14px}.wk>div{border-radius:12px;background:var(--card);border:1px solid var(--line);padding:8px 2px 9px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:default}.wk b{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:700}.wk span{font-size:10.5px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;padding:0 2px}.wk i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:var(--card2)}.wk .rest{background:transparent;border-style:dashed}.wk .rest span{color:var(--mut)}.wk .done i{background:var(--acc);color:var(--acc-ink)}.wk .plan i{background:var(--accs);color:var(--acc)}.wk .plan{cursor:pointer}.wk .miss span{color:var(--mut)}.wk .tdy{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.wk .tdy b{color:var(--acc)}
 .day{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .day .n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);font-family:var(--hd);font-size:20px}
@@ -213,7 +214,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.9.1 · Dec 14';
+const APPV='2.10 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -227,7 +228,7 @@ check:'<path d="M5 12l5 5L20 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path 
 dots:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
 down:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M6 15l6-6 6 6"/>',play:'<path d="M7 4l13 8-13 8z"/>',
 timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
-trash:'<path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+trash:'<path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/>',warn:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
 copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
 pin:'<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v8"/>',note:'<path d="M4 4h16v12l-4 4H4z"/><path d="M8 9h8M8 13h5"/>',spark:'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>'};
 const I=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${P[n]}</svg>`;
@@ -1545,7 +1546,8 @@ function secPrefs(){const st=ST();return `<div class="field" style="margin-top:0
   <div class="field"><span>Track RPE on sets</span><div class="chips"><button class="chip" data-a="rpeToggle" aria-pressed="${st.rpe!==false}">${st.rpe!==false?'On':'Off'}</button></div></div>
   <div class="field"><span>Rest timer sound</span><div class="chips"><button class="chip" data-a="sound" aria-pressed="${st.sound}">${st.sound?'On':'Off'}</button></div></div>`}
 function secData(){return `<p class="sm mut" style="margin-top:0">${S.acct?'Your data is synced to your account. A backup file is an extra copy you control.':'Your data is saved on this device only. Download a backup now and then, or create an account to sync it.'}</p>
-  <div class="field"><span>Backup</span><div class="row"><button class="btn sp" data-a="export">${I('down',18)} Download backup</button><button class="btn sp" data-a="import">Restore</button></div><button class="btn sm ghost" data-a="exportCopy" style="justify-self:start">${I('copy',16)} Copy backup as text</button></div>`}
+  <div class="field"><span>Backup</span><div class="row"><button class="btn sp" data-a="export">${I('down',18)} Download backup</button><button class="btn sp" data-a="import">Restore</button></div><button class="btn sm ghost" data-a="exportCopy" style="justify-self:start">${I('copy',16)} Copy backup as text</button></div>
+  <div class="dz"><h3>${I('warn',18)} Danger zone</h3><p class="sm" style="margin:0 0 12px">Reset RepRoom to how it was the first time you opened it. All your workouts, history, programs and settings are permanently deleted${S.acct?', from this device and from your account':' from this device'}.</p><button class="btn danger sm" data-a="resetAll">${I('warn',16)} Reset everything</button></div>`}
 function secAbout(){return `<p style="margin-top:0"><b class="brand" style="font-size:22px">Rep<span>Room</span></b></p><p class="sm">Workout tracker and program builder for home, gym, or both.</p>
   <p class="xs mut">RepRoom is for general fitness tracking and isn't medical advice. Check with a doctor before starting a new program, especially with an injury.</p>
   <div class="row" style="flex-wrap:wrap;margin:14px 0"><button class="btn sm" data-a="replaySetup">Replay setup</button><button class="btn sm" data-a="showTour">Show the tour</button></div>
@@ -1577,6 +1579,33 @@ function welcome(){
   <div class="wh"><button class="whc" data-a="wSignUp" style="border-color:var(--acc)"><b>Create a free account</b><span>Your workouts sync across your phone, tablet and computer, and stay safe if you lose your phone.</span></button>
   <button class="whc" data-a="wSignIn"><b>I already have an account</b><span>Sign in and pick up where you left off.</span></button>
   <button class="whc" data-a="wLocal"><b>Continue without an account</b><span>Everything stays on this device. You can create an account later in Settings.</span></button></div>`,'')}
+/* Full reset: wipe everything and start over like a brand-new user. Signed-in users keep their login,
+   but every item in their account is overwritten with a deletion marker so their other devices clear it too. */
+function resetAll(){
+  const n={w:live('workouts').length,t:live('templates').length,p:live('programs').length};
+  const d=sheet('Reset everything?',`<div style="text-align:center;margin:4px 0 14px"><div style="width:64px;height:64px;border-radius:20px;background:color-mix(in srgb,#e5484d 15%,transparent);color:#e5484d;display:grid;place-items:center;margin:0 auto 10px">${I('warn',34)}</div><b style="color:#e5484d">This can't be undone</b></div>
+   <p class="sm" style="margin:0">RepRoom will start over as if you'd just installed it. This permanently deletes:</p>
+   <ul class="dzl sm"><li>${n.w} workout${n.w===1?'':'s'} and all your history, records and progress</li><li>${n.p} program${n.p===1?'':'s'} and ${n.t} template${n.t===1?'':'s'}</li><li>Custom exercises, custom equipment and saved videos</li><li>Body weight and notes</li><li>Your setup, equipment and settings</li>${S.active?'<li>The workout you have in progress</li>':''}</ul>
+   ${S.acct?`<p class="sm" style="margin:0 0 10px">You'll stay signed in as <b>${esc(S.acct.email)}</b>, but everything in your account is deleted too, on every device.</p>`:''}
+   ${n.w+n.t?`<button class="btn sm" data-a="export" style="margin-bottom:14px">${I('down',16)} Download a backup first</button>`:''}
+   <label class="field"><span>Type RESET to confirm</span><input class="in" id="rsin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="RESET"></label><p class="sm" id="rserr" role="alert" style="color:#e5484d;min-height:1em;margin:6px 0 0"></p>`,
+   `<button class="btn" data-a="closeSheet">Cancel</button><button class="btn danger" id="rsgo" disabled style="white-space:nowrap">${I('warn',16)} Reset</button>`);
+  const inp=$('#rsin',d),go=$('#rsgo',d);inp.oninput=()=>{go.disabled=inp.value.trim().toUpperCase()!=='RESET'};
+  go.onclick=async()=>{go.disabled=true;go.textContent='Resetting…';$('#rserr',d).textContent='';
+    try{await doReset()}catch(e){console.warn('reset',e);$('#rserr',d).textContent=navigator.onLine===false?"You're offline. Connect to the internet so your account can be cleared too, then try again.":"Couldn't reach your account. Check your connection and try again.";go.disabled=false;go.innerHTML=I('warn',16)+' Reset'}}}
+async function doReset(){const acct=S.acct?{...S.acct}:null,now=Date.now();
+  if(acct){await initFB();if(!user)throw new Error('not signed in');stopListen();clearTimeout(flushT);
+    const tomb=(id)=>({u:now,su:FB.serverTimestamp(),j:JSON.stringify({id,u:now,del:1})});
+    for(const k of KINDS){const qs=await FB.getDocs(FB.collection(fdb,base()+'/'+k));const ids=new Set(qs.docs.map(x=>x.id));Object.keys(S[k]||{}).forEach(id=>ids.add(id));const L=[...ids];
+      for(let i=0;i<L.length;i+=400){const b=FB.writeBatch(fdb);L.slice(i,i+400).forEach(id=>b.set(refFor(k,id),tomb(id)));await b.commit()}}}
+  if(S.active){stopRest()}
+  blankState();S.settings.onb=false;S.settings.u=now;S.activeU=now;
+  if(acct){S.acct={uid:acct.uid,email:acct.email,since:{}};S.dirty={};
+    const b=FB.writeBatch(fdb);b.set(refFor('settings'),{u:now,su:FB.serverTimestamp(),j:JSON.stringify(S.settings)});b.set(refFor('active'),{u:now,su:FB.serverTimestamp(),j:JSON.stringify({a:null})});await b.commit()}
+  persist();try{localStorage.removeItem(LS)}catch(e){}
+  closeAllSheets();applyTheme();location.hash='home';tab='home';render();renderActive();
+  if(acct)listen();
+  toast('RepRoom has been reset');setTimeout(()=>{if(!stack.length)acct?wizard():welcome()},350)}
 function accountHome(){if(!CFG||S.acct)return accountSheet('in');
   sheet('Account',`<p style="margin-top:0">You're not signed in. Your data is saved on this device only.</p><p class="sm mut">Create a free account to sync your workouts across your phone, tablet and computer. Anything already on this device comes with you.</p>`,
   `<button class="btn" data-a="account">Sign in</button><button class="btn pri" data-a="signUp">Create account</button>`)}
@@ -1697,6 +1726,7 @@ const A={
    const body=()=>{o.days=o.wd.length;return `<p class="sm mut" style="margin-top:0">Pick the days you plan to train. Your workouts keep their order; they just land on these days.</p><div class="chips wdc">${WDN.map((n,i)=>`<button class="chip" data-a="pdTog" data-v="${i}" aria-pressed="${o.wd.includes(i)}">${n}</button>`).join('')}</div><p class="xs mut">${o.wd.length} day${o.wd.length>1?'s':''} a week. ${wdNote(o)}</p>${o.tw?`<p class="sm" style="margin:16px 0 8px"><b>Gym days</b></p><div class="chips wdc">${o.wd.map(i=>`<button class="chip" data-a="pdGym" data-v="${i}" aria-pressed="${o.gwd.includes(i)}">${WDN[i]}</button>`).join('')}</div><p class="xs mut">Gym days get the gym version of each workout, the rest get the home version.</p>`:''}`};
    const d=sheet('Training days',body(),`<button class="btn" data-a="closeSheet">Cancel</button><button class="btn pri" id="pdok">Save</button>`);d._pd=o;d._set=true;d._body=body;
    $('#pdok',d).onclick=()=>{const gw=o.gwd.filter(i=>o.wd.includes(i));put('programs',{...S.programs[p.id],wd:o.wd,per:o.wd.length,...(o.tw?{gwd:gw}:{})});setSettings({wd:o.wd,days:o.wd.length,...(o.tw?{gwd:gw}:{})});closeSheet();render();toast('Training days updated')}},
+ resetAll:()=>resetAll(),
  skipDl:(b)=>{const p=S.programs[b.dataset.id];if(!p)return;put('programs',{...p,skipDl:progWeek(p)});render();toast('Deload skipped. Full workouts this week.')},
  pdGym:(b)=>{const o=top_()?.el._pd;if(!o)return;const i=+b.dataset.v;if(o.gwd.includes(i))o.gwd.splice(o.gwd.indexOf(i),1);else o.gwd.push(i);o.gwd.sort((a,b)=>a-b);reSet()},
  pdTog:(b)=>{const o=top_()?.el._pd;if(!o)return;const i=+b.dataset.v;if(o.wd.includes(i)){if(o.wd.length>1)o.wd.splice(o.wd.indexOf(i),1)}else o.wd.push(i);o.wd.sort((a,b)=>a-b);reSet()},
@@ -1843,7 +1873,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rEnd)tick
 /* ---------- updates ---------- */
 // Home Screen apps on iPhone often resume instead of reloading, so check for a newer version
 // whenever the app comes back to the front, and offer a one-tap refresh.
-const WHATSNEW=['Home + gym programs now rotate too. Every workout has a gym version and a home version, and you pick which training days are gym days.','Programs count weeks and plan a lighter deload week every 6th week (8th for beginners). You can skip one or turn them off.','Programs rotate through all their workouts in order, and Home shows your week with rest days.'];
+const WHATSNEW=['Settings → Backup & data has a Danger zone with Reset everything. It starts RepRoom over as if you were a brand-new user.','Programs never come out with empty or thin days, even with no equipment. Added bodyweight rows, curls, decline push-ups and more.','Home + gym programs rotate, and programs plan lighter deload weeks.'];
 let updAt=0,updShown=false;
 async function checkUpdate(force){if(updShown||!navigator.onLine||location.protocol!=='https:'&&!force)return;if(!force&&Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('./index.html?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV)showUpdate(m[1])}catch(e){}}
