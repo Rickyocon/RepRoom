@@ -1,5 +1,5 @@
 // RepRoom service worker: works offline, picks up new versions on the next launch.
-const CACHE = 'reproom-v15';
+const CACHE = 'reproom-v16';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png', './vendor/firebase.js'];
 
 self.addEventListener('install', e => {
