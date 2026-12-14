@@ -212,7 +212,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.7 · Dec 14';
+const APPV='2.7.1 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -1235,7 +1235,7 @@ function wzSteps(){const st=ST(),w=st.where;return [
  {id:'prefs',t:'Workout preferences',b:()=>`<p class="sm mut" style="margin-top:0">How you like to log. Change these any time in Settings → Workout preferences.</p>${secPrefs()}`},
  {id:'theme',t:'Pick your look',b:()=>secLook().replace('Pick a color theme. It syncs to your account, so every device matches.','You can change this any time in Settings.')},
  {id:'done',t:`You're all set${st.name?', '+esc(st.name):''}!`,b:()=>`<div class="card"><div class="list" style="gap:8px">${[['Train',st.where==='gym'?'At a gym':st.where==='both'?'Home + gym':'At home'],['Experience',(EXP.find(e=>e[0]===st.exp)||[,'—'])[1]],['Goal',GOALS[st.goal]],['Style',PM()?`Program · ${st.days} day${st.days>1?'s':''} a week · ${st.len} min`:'My own templates'],['Exercises',st.bw==='hybrid'?'Equipment + bodyweight':'Equipment only'],['Units',st.unit==='kg'?'kg / km':'lb / miles'],['Default rest',restTxt(st.rest)],['RPE tracking',st.rpe!==false?'On':'Off']].map(([a,b])=>`<div class="row"><span class="sm mut sp">${a}</span><b class="sm">${esc(b)}</b></div>`).join('')}</div></div>
-  <p class="sm mut">${PM()?"Tap below and we'll build your program. You can tweak every workout afterwards.":"Tap below and we'll make your first workout. Make more any time from the Workouts tab."}</p>`}
+  <p class="sm mut">${PM()?"You're starting with a clean slate. When you're ready, tap <b>Build my program</b> on Home and it'll use these answers.":"You're starting with a clean slate. Make your first template from the Workouts tab, start from scratch or have one generated from your equipment."}</p>`}
  ].filter(x=>!x.show||x.show())}
 function wizard(){WZ={i:0,goal:false,pm:false};if(!ST().onb){const off=()=>Object.fromEntries(EQUIP.map(e=>[e[0],false]));setSettings({eq:off(),geq:off()})}const d=sheet('Set up RepRoom','',`<button class="btn" id="wzback">Back</button><button class="btn pri" id="wznext">Next</button>`,{tall:true,onClose:()=>{if(WZ&&!WZ.done)wzSkip(true)}});
   d.addEventListener('change',e=>{const k=e.target.dataset.s;if(!k)return;const v=num(e.target.value);if(v!=null&&v>=0)setSettings({[k]:v})});d.classList.add('wz');d._set=true;d._body=()=>wzBody();d._wz=true;
@@ -1245,14 +1245,11 @@ function wizard(){WZ={i:0,goal:false,pm:false};if(!ST().onb){const off=()=>Objec
 function wzSave(d){const step=wzSteps()[WZ.i];if(step&&step.save)step.save(d)}
 function wzBody(){const S_=wzSteps();WZ.i=Math.min(WZ.i,S_.length-1);const step=S_[WZ.i];
   return `<div class="wzp"><span style="width:${Math.round((WZ.i+1)/S_.length*100)}%"></span></div><div class="row" style="margin:6px 0 4px"><span class="xs mut sp">Step ${WZ.i+1} of ${S_.length}</span>${WZ.i<S_.length-1?'<button class="btn sm ghost" data-a="wzSkip">Skip setup</button>':''}</div><h2 style="margin:4px 0 14px">${step.t}</h2>${step.b()}`}
-function wzRender(d){const sb=$('.sb',d);sb.innerHTML=wzBody();sb.scrollTop=0;const S_=wzSteps();$('#wzback',d).style.visibility=WZ.i?'visible':'hidden';$('#wznext',d).textContent=WZ.i===S_.length-1?(PM()?'Build my program':'Make my first workout'):'Next';$('h2',d).textContent='Set up RepRoom'}
+function wzRender(d){const sb=$('.sb',d);sb.innerHTML=wzBody();sb.scrollTop=0;const S_=wzSteps();$('#wzback',d).style.visibility=WZ.i?'visible':'hidden';$('#wznext',d).textContent=WZ.i===S_.length-1?'Finish':'Next';$('h2',d).textContent='Set up RepRoom'}
 function wzSkip(closed){const st=ST();const p={onb:true};if(!Object.values(st.geq).some(Boolean))p.geq={...DEF.geq};if(!st.where)p.where='home';if((st.where||'home')==='home'&&!Object.values(st.eq).some(Boolean)&&st.bw!=='hybrid')p.bw='hybrid';setSettings(p);if(WZ)WZ.done=true;if(!closed)closeAllSheets();render()}
-function wzFinish(){const st=ST();WZ.done=true;if(st.where==='home'&&!Object.values(st.eq).some(Boolean))setSettings({bw:'hybrid'});setSettings({onb:true});closeAllSheets();
-  if(PM()){const s2=ST();const o={goal:s2.goal,days:s2.days,split:'auto',len:s2.len,cond:(effEq(myEq()).tm||effEq(myEq()).bag||s2.where!=='home')?1:0,bw:s2.bw,bwday:0,loc:s2.where==='gym'?'gym':s2.where==='both'?'mix':'home',gd:Math.max(1,Math.floor(s2.days/2))};
-    saveProgram(o,false);location.hash='home';tab='home';render();toast('Your program is ready')}
-  else{const s2=ST();const t=genOne({focus:'full',goal:s2.goal,len:s2.len||60,bw:s2.bw,loc:s2.where==='gym'?'gym':'home',v:0});if(t.ex.length)put('templates',{id:nid(),name:t.name,ex:t.ex,loc:t.loc});location.hash='workouts';tab='workouts';render();toast('Your first workout is ready')}
+function wzFinish(){const st=ST();WZ.done=true;if(st.where==='home'&&!Object.values(st.eq).some(Boolean))setSettings({bw:'hybrid'});setSettings({onb:true});closeAllSheets();location.hash='home';tab='home';render();toast('Setup saved');
   setTimeout(()=>tour(),400)}
-const TOUR=[['home','Your Home screen',"Your next workout is always at the top. Tap Start and you're lifting. Tap any day to see what's in it."],
+const TOUR=[['home','Your Home screen',"Build a program or make a template and your next workout shows up here. Tap Start and you're lifting."],
  ['check','Log as you go','Type the weight and reps for each set, then tap the check. Type a weight once and the sets below fill in to match.'],
  ['timer','Rest timer','Checking off a set starts the rest countdown between sets. Swipe a set or rest left to delete it, or use ⋯ for more options.'],
  ['tpl','Templates & more','The Workouts tab has your templates and ready-made workouts. Tap any exercise for a how-to animation, notes and your saved YouTube videos.'],
@@ -1763,7 +1760,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rEnd)tick
 /* ---------- updates ---------- */
 // Home Screen apps on iPhone often resume instead of reloading, so check for a newer version
 // whenever the app comes back to the front, and offer a one-tap refresh.
-const WHATSNEW=['Updates now arrive in the app. When a new version is ready you\'ll see a banner: tap Update and you\'re done.','Replaying setup keeps the equipment you already picked.','Setup has a Workout preferences step: units, rest time, RPE and more.'];
+const WHATSNEW=['Updates now arrive in the app. When a new version is ready you\'ll see a banner: tap Update and you\'re done.','Replaying setup keeps the equipment you already picked.','Setup no longer makes workouts for you. You start with a clean slate.','Setup has a Workout preferences step: units, rest time, RPE and more.'];
 let updAt=0,updShown=false;
 async function checkUpdate(force){if(updShown||!navigator.onLine||location.protocol!=='https:'&&!force)return;if(!force&&Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('./index.html?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV)showUpdate(m[1])}catch(e){}}
@@ -1776,7 +1773,7 @@ function whatsNew(){const k='rr_seenV',seen=localStorage.getItem(k);localStorage
 setTimeout(()=>checkUpdate(),4000);setInterval(()=>{if(!document.hidden)checkUpdate()},30*60000);
 window.__hi={exById,allEx,STARTERS,get S(){return S},get sync(){return sync},get fdb(){return fdb},checkUpdate,whatsNew};
 (async()=>{await loadState();route();renderActive();afterLoad();bootSync();setTimeout(()=>{if(!stack.length)whatsNew()},1200)})();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW)checkUpdate(true)})}
 }
 </script>
 </body>
