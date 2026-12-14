@@ -117,7 +117,7 @@ nav.tabs a[aria-current=page]{color:var(--acc)}
 #rest.end{animation:pulse .6s 3}
 @keyframes pulse{50%{background:var(--acc)}}
 /* sheets */
-.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+.sheet{position:fixed;inset:0;z-index:60;overscroll-behavior:contain;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
 .sheet .pn{background:var(--bg);width:100%;max-width:680px;max-height:92vh;max-height:calc(94dvh - env(safe-area-inset-top));border-radius:22px 22px 0 0;display:flex;flex-direction:column;animation:up .22s ease-out}
 .sheet .pn.tall{height:92vh;height:calc(94dvh - env(safe-area-inset-top))}
 .sheet .sh{display:flex;align-items:center;gap:8px;padding:12px 12px 8px 20px}
@@ -204,7 +204,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.0 · Dec 14';
+const APPV='2.1 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -1261,6 +1261,12 @@ function sheet(title,body,foot,opt={}){
   d.addEventListener('click',e=>{if(e.target===d)closeSheet()});
   $('#sheets').appendChild(d);stack.push({el:d,opt});return d;
 }
+/* keep the page behind a pop-up from scrolling */
+let lockY=null;
+function syncLock(){const on=!!document.querySelector('#sheets > *');const b=document.body.style;
+  if(on&&lockY==null){lockY=window.scrollY;Object.assign(b,{position:'fixed',top:-lockY+'px',left:'0',right:'0',width:'100%'})}
+  else if(!on&&lockY!=null){const y=lockY;lockY=null;Object.assign(b,{position:'',top:'',left:'',right:'',width:''});window.scrollTo(0,y)}}
+new MutationObserver(syncLock).observe(document.getElementById('sheets'),{childList:true});
 function closeSheet(){const s=stack.pop();if(s){s.el.remove();s.opt.onClose&&s.opt.onClose()}}
 function closeAllSheets(){while(stack.length)closeSheet()}
 const top_=()=>stack.length?stack[stack.length-1]:null;
