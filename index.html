@@ -214,7 +214,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.11 · Dec 14';
+const APPV='2.12 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -763,6 +763,28 @@ function maxRun(wd){if(wd.length>=7)return 7;let b=0;for(let s=0;s<7;s++){let r=
 const hasBackToBack=wd=>wd.length<7&&wd.some(i=>wd.includes((i+1)%7));
 function progWd(p){return p&&p.wd&&p.wd.length?p.wd:defWd(p?(p.per||p.days.length):3)}
 const wdTxt=wd=>wd.length===7?'Every day':[...wd].sort((a,b)=>a-b).map(i=>WDN[i]).join(' · ');
+/* What each kind of workout must train, and the extra muscles it rotates through.
+   Every workout gets the "must" groups. Short sessions can't fit everything, so the "rot" groups are shared out
+   across A / B / C versions of the workout, so the rotation as a whole still hits every muscle. */
+const DG={
+ Push:{must:[['hpush','ipush','hpush2'],['vpush','vpush2'],['tri']],rot:[['side'],['chest','ipush','hpush2'],['tri'],['front','side']]},
+ Pull:{must:[['vpull','hpull2'],['hpull','hpull2'],['bi']],rot:[['rear'],['bi'],['traps'],['hpull2','vpull'],['forearm']]},
+ Legs:{must:[['squat','squat2'],['hinge','hinge2'],['calf']],rot:[['ham'],['lunge','lunge2'],['glute'],['core'],['quad']]},
+ Upper:{must:[['hpush','ipush','hpush2'],['hpull','hpull2']],rot:[['bi'],['tri'],['vpush','vpush2'],['vpull'],['side'],['rear']]},
+ Lower:{must:[['squat','squat2'],['hinge','hinge2']],rot:[['calf'],['ham'],['lunge','lunge2'],['glute'],['core'],['quad']]},
+ 'Full Body':{must:[['squat','hinge','lunge'],['hpush','vpush','ipush'],['hpull','vpull','hpull2']],rot:[['bi'],['tri'],['calf'],['side'],['ham','hinge2'],['core'],['rear'],['glute','lunge2'],['vpush2'],['vpull']]}};
+const SPK={fb:['Full Body'],ul:['Upper','Lower'],ppl:['Push','Pull','Legs'],ulppl:['Upper','Lower','Push','Pull','Legs']};
+const progMin=len=>(len||60)-4-(ST().exp==='beginner'?5:0); // minus a few minutes to warm up
+const MAXSETS={30:16,45:19,60:22,75:26,90:30,120:36};
+// how many exercises roughly fit (about 5.5 min each incl. rest); used to share out the rotating muscle groups
+const progCnt=len=>Math.max(3,Math.floor(progMin(len)/(len<=45?4.5:5.5)));
+function progCycle(o,cnt){const sp=o.split==='auto'?autoSplit(o.days):o.split,K=SPK[sp]||SPK.fb;
+  const base={fb:3,ul:2,ppl:2,ulppl:1}[sp]||1;
+  let V=base;K.forEach(k=>{const g=DG[k],free=Math.max(1,cnt-g.must.length);V=Math.max(V,Math.min(3,Math.ceil(g.rot.length/free)))});
+  const out=[];for(let v=0;v<V;v++)K.forEach(k=>{const g=DG[k],free=Math.max(0,cnt-g.must.length),R=g.rot;
+    const pickR=[];for(let q=0;q<Math.min(free,R.length);q++)pickR.push(R[(v*free+q)%R.length]);
+    const more=R.filter(x=>!pickR.includes(x));out.push({name:V>1?k+' '+'ABC'[v]:k,v,groups:[...g.must,...pickR],more,must:g.must,share:pickR})});
+  return out}
 function cycleDays(days,split,fixed){const sp=split==='auto'?autoSplit(days):split;
   if(fixed||sp==='ulppl')return splitDays(days,split);
   const L=SPL[sp]||SPL.fb,n=sp==='ppl'?6:L.length;
@@ -789,14 +811,28 @@ function scheme0(x,p,first,goal){
   return first?{n:4,lo:6,hi:10,rest:120}:c?{n:3,lo:8,hi:12,rest:90}:{n:3,lo:12,hi:15,rest:60};
 }
 function genProgram(o){
-  const cnt=Math.max(3,({30:4,45:5,60:6,75:7,90:8,120:10}[o.len]||6)-(ST().exp==='beginner'?1:0));
-  const D=cycleDays(o.days,o.split,false),sp=o.split==='auto'?autoSplit(o.days):o.split;
-  const days=D.map(([name,slots,v],di)=>{
-   const nm=sp==='ppl'&&(D.length>3||v)?name+' '+'ABCD'[v]:v&&sp!=='ulppl'?name+' '+['','II','III','IV'][v]:name;
+  const cnt=progCnt(o.len),D=progCycle(o,cnt),sp=o.split==='auto'?autoSplit(o.days):o.split,short=o.len<=45;
+  const days=D.map(({name:nm,groups,v,more,must,share},di)=>{
    const build=(L,m=o.bw)=>{
     const used=new Set(),ex=[];let first=true;
-    for(const p of slots){if(ex.length>=cnt)break;const x=pick(p,v,used,m,L);if(!x)continue;used.add(x.id);const sc=scheme(x,p,first&&COMP.has(p),o.goal);if(COMP.has(p))first=false;ex.push({ex:x.id,n:sc.n,lo:sc.lo,hi:sc.hi,rest:sc.rest})}
-    // dumbbell-friendly ordering: compounds first already; lean goal gets finisher
+    // each group = one muscle/movement; v picks which pattern and which exercise so A/B/C differ
+    const tryG=(g,off)=>{for(let k=0;k<g.length;k++){const pt=g[(v+off+k)%g.length];const x=pick(pt,v+off,used,m,L);if(x)return [x,pt]}return null};
+    // fill the session by time: stop adding once the next exercise would run past the session length
+    const T=progMin(o.len),SC=(MAXSETS[o.len]||22)-(ST().exp==='beginner'?3:0),mus={};let tm=0,sets=0,full=false;
+    const XC={30:6,45:7,60:8,75:9,90:11,120:13}[o.len]||8;
+    const add=(g,off,req)=>{if(full||ex.length>=XC)return;const r=tryG(g,off);if(!r)return;const [x,pt]=r;const sc=scheme(x,pt,first&&COMP.has(pt),o.goal);
+      if(short){if(COMP.has(pt)){sc.n=Math.min(sc.n,3);if(sc.rest)sc.rest=Math.min(sc.rest,o.goal==='strength'?120:75)}else{if(sc.rest)sc.rest=Math.min(sc.rest,45);if(ST().exp==='beginner'||o.len<=30)sc.n=Math.min(sc.n,2)}}
+      if(o.len>=90&&COMP.has(pt)&&x.type==='w')sc.n=Math.min(5,sc.n+1);
+      // about 50 s per set (the set plus setup) on top of rest
+      const n=sc.n||3,mins=n*((sc.rest??60)+50)/60;if(!req&&ex.length>=3&&(tm+mins>T+1.5||sets+n>SC))return;
+      if(!req&&(mus[x.mus]||0)+n>(o.len>=90?12:9))return; // keep any one muscle to about 9 sets a session
+      used.add(x.id);if(COMP.has(pt))first=false;tm+=mins;sets+=n;mus[x.mus]=(mus[x.mus]||0)+n;ex.push({ex:x.id,n:sc.n,lo:sc.lo,hi:sc.hi,rest:sc.rest,_c:COMP.has(pt)?0:1})};
+    // order of priority: must-train groups, this version's share of the rest, the other groups, then second exercises
+    must.forEach(g=>add(g,0,1));share.forEach(g=>add(g,0,1));more.forEach(g=>add(g,0));must.forEach(g=>add(g,1));share.forEach(g=>add(g,1));more.forEach(g=>add(g,1));must.forEach(g=>add(g,2));
+    // over time? take a set off the later lifts (never below 2) until it fits
+    const tOf=e=>(e.n||3)*((e.rest??60)+50)/60;let tot=ex.reduce((a,e)=>a+tOf(e),0);
+    for(let pass=0;pass<3&&tot>T+1.5;pass++)for(let k=ex.length-1;k>0&&tot>T+1.5;k--){const e=ex[k];if(e.n>2){tot-=tOf(e);e.n--;tot+=tOf(e)}}
+    ex.sort((a,b)=>a._c-b._c);ex.forEach(e=>delete e._c);
     if(o.goal==='lean'&&o.len>=45){const f=pick('power',di,used,m,L);if(f)ex.push({ex:f.id,n:3,lo:10,hi:12,rest:45})}
     return ex};
    // No usable equipment for this day (e.g. nothing at home with "equipment only"): fall back to bodyweight so the day is never empty.
@@ -1351,7 +1387,7 @@ function vHome(){
   const altId=p&&p.tw&&nt?altOf(p,nt.id):null,altT=altId&&S.templates[altId]&&!S.templates[altId].del?S.templates[altId]:null;
   const altLnk=altT?`<button data-a="startTpl" data-id="${altT.id}" style="display:block;margin:-6px 0 14px;color:var(--hk);font-weight:600;font-size:14px;background:none;border:0;padding:0">Training ${altT.loc==='gym'?'at the gym':'at home'} today? Start the ${altT.loc==='gym'?'gym':'home'} version →</button>`:'';
   const hero=restDay?`<div class="kick">${hi}Rest day</div><h1>Recover today</h1><p class="meta">Next up: <b>${esc(nt.name)}</b> ${nDay==='tomorrow'?'tomorrow':'on '+nDay}. Rest is when muscle rebuilds, so a walk or some stretching is plenty. Feel like training? Go for it; the rotation just moves along.</p><div class="row"><button class="btn pri" data-a="startTpl" data-id="${nt.id}">${I('play',18)} Train anyway</button>${condT?`<button class="btn" style="background:var(--band2);border-color:transparent;color:#fff" data-a="startTpl" data-id="${condT.id}">Light cardio</button>`:''}</div>`
-  :nt?`<div class="kick">${hi}Next up${nDay==='today'?' · Today':nDay==='tomorrow'?' · Tomorrow':nDay?' · '+nDay:''}${p?' · Week '+progWeek(p):''}</div><h1>${esc(nt.name)}</h1><p class="meta">${nt.ex.length} exercises · ~${Math.round(nt.ex.reduce((a,e)=>a+(e.n||3)*((e.rest||90)+40),0)/60)} min<br>${esc(nt.ex.slice(0,3).map(e=>exById(e.ex).name).join(', '))}${nt.ex.length>3?'…':''}</p>${altLnk}<div class="row"><button class="btn pri" data-a="startTpl" data-id="${nt.id}">${I('play',18)} Start workout</button><button class="btn" style="background:var(--band2);border-color:transparent;color:#fff" data-a="startEmpty">Empty</button></div>`
+  :nt?`<div class="kick">${hi}Next up${nDay==='today'?' · Today':nDay==='tomorrow'?' · Tomorrow':nDay?' · '+nDay:''}${p?' · Week '+progWeek(p):''}</div><h1>${esc(nt.name)}</h1><p class="meta">${nt.ex.length} exercises · ~${estMin(nt)} min<br>${esc(nt.ex.slice(0,3).map(e=>exById(e.ex).name).join(', '))}${nt.ex.length>3?'…':''}</p>${altLnk}<div class="row"><button class="btn pri" data-a="startTpl" data-id="${nt.id}">${I('play',18)} Start workout</button><button class="btn" style="background:var(--band2);border-color:transparent;color:#fff" data-a="startEmpty">Empty</button></div>`
   :!PM()?`<div class="kick">${hi}${ST().where==='gym'?'Your gym':ST().where==='both'?'Home + gym':'Your home gym'}</div><h1>Ready to train?</h1><p class="meta">Start one of your templates or a fresh workout, and go at your own pace.</p><div class="row"><button class="btn pri" data-a="goWorkouts">${I('play',18)} Start workout</button><button class="btn" style="background:var(--band2);border-color:transparent;color:#fff" data-a="newTpl">${I('plus',18)} New template</button></div>`
   :(()=>{const w=ST().where;return `<div class="kick">${hi}${w==='gym'?'Your gym':w==='both'?'Home + gym':'Your home gym'}</div><h1>Let's build your program</h1><p class="meta">${w==='gym'?'Tell me your goal and how often you train. I\'ll build a gym program with splits and templates you can start in one tap.':w==='both'?'Tell me your goal and which days you hit the gym. I\'ll build a program that uses the gym on gym days and your own gear at home.':'Tell me your equipment and goal. I\'ll build splits and templates you can start in one tap.'}</p><div class="row"><button class="btn pri" data-a="gen">${I('spark',18)} Build my program</button><button class="btn" style="background:var(--band2);border-color:transparent;color:#fff" data-a="goWorkouts">Start workout</button></div>`})();
   const days=p?p.days.map((pid0,k)=>{const tid=p.tw?verFor(p,pid0,todayWd()):pid0;const t=S.templates[tid];if(!t||t.del)return'';const last=ws.find(w=>primOf(p,w.tid)===pid0);return `<div class="day${pid0===primOf(p,nx)?' next':''}" data-a="tplView" data-id="${tid}" role="button" tabindex="0" style="cursor:pointer"><span class="n">${k+1}</span><div class="sp"><b>${esc(p.tw?t.name.replace(/ · (Gym|Home)$/,''):t.name)}</b><div class="xs mut">${last?'Last: '+dayName(last.start):'Not done yet'}${p.tw?' · gym & home versions':''}</div></div><button class="btn sm" data-a="startTpl" data-id="${tid}">Start</button></div>`}).join(''):'';
@@ -1372,7 +1408,7 @@ function vHome(){
 function progOf(id){return live('programs').find(p=>progAll(p).includes(id))||null}
 function progDrop(P,id){const tw={...(P.tw||{})};const days=[...P.days];const k=days.indexOf(id);if(k>=0){if(tw[id]){days[k]=tw[id];delete tw[id]}else days.splice(k,1)}else for(const a in tw)if(tw[a]===id)delete tw[a];return {...P,days,extra:(P.extra||[]).filter(x=>x!==id),...(P.tw?{tw}:{})}}
 function addToProg(src,p,o={}){p=S.programs[p.id];const id=nid();put('templates',{...clone(src),id,pid:p.id,name:o.name||src.name,u:0});put('programs',{...p,days:[...p.days,id]});return id}
-function estMin(t){return Math.round(t.ex.reduce((a,e)=>a+(e.n||3)*((e.rest||90)+40),0)/60)}
+function estMin(t){return Math.round(t.ex.reduce((a,e)=>a+(e.n||3)*((e.rest??60)+50),0)/60)+(t.ex.length?4:0)} // sets + rest + a short warm-up
 function tplCard(t,tag){return `<div class="card tpl"><div class="row" style="align-items:start"><button class="sp" data-a="tplView" data-id="${t.id}" style="text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit"><h3>${esc(t.name)}${tag?` <span class="tag">${esc(tag)}</span>`:''}${ST().where==='both'&&t.loc&&!/· (Gym|Home)$/.test(t.name)?` <span class="tag">${t.loc==='gym'?'Gym':'Home'}</span>`:''}</h3><p>${esc(t.ex.map(e=>(e.n||3)+' × '+exById(e.ex).name).join(', '))||'No exercises'}</p></button><button class="ib" data-a="tplMenu" data-id="${t.id}" aria-label="Template options">${I('dots')}</button></div><div class="row"><button class="btn pri sm" data-a="startTpl" data-id="${t.id}">${I('play',16)} Start</button><button class="btn sm" data-a="tplEdit" data-id="${t.id}">${I('edit',16)} Edit</button></div></div>`}
 function progTpls(p){const L=(ids,f)=>ids.map((id,k)=>[S.templates[id],f(id,k)]).filter(x=>x[0]&&!x[0].del);const tw=twins(p);return [...p.days.flatMap((id,k)=>[...L([id],()=>'#'+(k+1)),...(tw[id]?L([tw[id]],()=>'#'+(k+1)):[])]),...L(p.extra||[],id=>S.templates[id]&&S.templates[id].cond?'Conditioning':'Extra')]}
 function vWorkouts(){
@@ -1894,7 +1930,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rEnd)tick
 /* ---------- updates ---------- */
 // Home Screen apps on iPhone often resume instead of reloading, so check for a newer version
 // whenever the app comes back to the front, and offer a one-tap refresh.
-const WHATSNEW=['New Flexible schedule: no set days. Each time you work out you get the next workout in your rotation. Pick it when building a program, or switch any time with Change on Home.','Home now shows only this week\'s workouts. Tap All workouts to see the whole rotation.','Settings → Backup & data has a Danger zone with a full reset.'];
+const WHATSNEW=['Programs now cover every muscle, even in short sessions. Each workout always trains its main muscles, and the extras (arms, side delts, calves, hamstrings, core…) are shared across A, B and C versions so the rotation hits everything.','Workouts are sized to your session length by time and sensible volume. Time estimates now include a short warm-up.','Rebuild your program to get the new workouts.'];
 let updAt=0,updShown=false;
 async function checkUpdate(force){if(updShown||!navigator.onLine||location.protocol!=='https:'&&!force)return;if(!force&&Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('./index.html?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV)showUpdate(m[1])}catch(e){}}
