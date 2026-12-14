@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f2ef,#0c0e11);--card:light-dark(#fff,#16191e);--card2:light-dark(#f6f6f3,#1d2127);--ink:light-dark(#121417,#f1f1ee);--mut:light-dark(#686d75,#9399a2);--line:light-dark(#e3e3de,#272b32);--acc:#ff5a1f;--acc-ink:#fff;--accs:light-dark(#fff0e8,#2b1810);--band:#14181e;--band-ink:#f4f4f1;--blue:light-dark(#2563c9,#7fb0ff);--hd:'Barlow Condensed',Impact,system-ui,sans-serif}
+#upd{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-radius:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;animation:updIn .3s ease}#upd b{display:block;font-size:15px}#upd span{flex:1;line-height:1.3}#upd .x{background:none;border:0;color:var(--mut);font-size:20px;padding:4px 6px}@keyframes updIn{from{transform:translateY(-120%)}}
 :root{--band2:#2a2f37;--hk:#ff8a5c;--hm:#aeb4bd}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-theme=blue]{color-scheme:dark;--bg:#0b1220;--card:#121b2c;--card2:#18233a;--ink:#e8eef8;--mut:#8e9bb3;--line:#223049;--acc:#4c8dff;--acc-ink:#fff;--accs:#14223d;--band:#0f1a2e;--band2:#1f2e4a;--blue:#8fb6ff;--hk:#8fb6ff;--hm:#a3b2cc}
@@ -211,7 +212,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.6.1 · Dec 14';
+const APPV='2.7 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -1758,9 +1759,23 @@ document.addEventListener('pointerup',()=>swEnd(false));document.addEventListene
 document.addEventListener('click',e=>{if(swallow){e.stopPropagation();e.preventDefault();swallow=false}},true);
 function route(){const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:'home';render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rEnd)tickRest()});
-window.__hi={exById,allEx,STARTERS,get S(){return S},get sync(){return sync},get fdb(){return fdb}};
-(async()=>{await loadState();route();renderActive();afterLoad();bootSync()})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rEnd)tickRest();if(!document.hidden)checkUpdate()});
+/* ---------- updates ---------- */
+// Home Screen apps on iPhone often resume instead of reloading, so check for a newer version
+// whenever the app comes back to the front, and offer a one-tap refresh.
+const WHATSNEW=['Updates now arrive in the app. When a new version is ready you\'ll see a banner: tap Update and you\'re done.','Replaying setup keeps the equipment you already picked.','Setup has a Workout preferences step: units, rest time, RPE and more.'];
+let updAt=0,updShown=false;
+async function checkUpdate(force){if(updShown||!navigator.onLine||location.protocol!=='https:'&&!force)return;if(!force&&Date.now()-updAt<60000)return;updAt=Date.now();
+  try{const r=await fetch('./index.html?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV)showUpdate(m[1])}catch(e){}}
+function showUpdate(v){if(updShown)return;updShown=true;const el=document.createElement('div');el.id='upd';el.setAttribute('role','status');
+  el.innerHTML=`<span><b>New version ready</b>Tap Update to get the latest RepRoom${S.active?'. Your workout is saved.':'.'}</span><button class="btn pri sm" id="updgo">Update</button><button class="x" aria-label="Later">×</button>`;document.body.appendChild(el);
+  $('#updgo',el).onclick=async()=>{$('#updgo',el).textContent='Updating…';try{persist();const reg=await navigator.serviceWorker?.getRegistration();await reg?.update()}catch(e){}setTimeout(()=>location.reload(),400)};
+  $('.x',el).onclick=()=>{el.remove();setTimeout(()=>{updShown=false},10*60000)}}
+function whatsNew(){const k='rr_seenV',seen=localStorage.getItem(k);localStorage.setItem(k,APPV);if(seen===APPV||!ST().onb||!WHATSNEW.length||S.active)return;
+  const d=sheet(`What's new`,`<p class="xs mut" style="margin-top:0">Version ${esc(APPV)}</p><ul style="padding-left:20px;margin:8px 0;display:grid;gap:10px">${WHATSNEW.map(x=>`<li class="sm">${esc(x)}</li>`).join('')}</ul>`,`<button class="btn pri" id="wnok" style="flex:1">Got it</button>`);$('#wnok',d).onclick=()=>closeSheet()}
+setTimeout(()=>checkUpdate(),4000);setInterval(()=>{if(!document.hidden)checkUpdate()},30*60000);
+window.__hi={exById,allEx,STARTERS,get S(){return S},get sync(){return sync},get fdb(){return fdb},checkUpdate,whatsNew};
+(async()=>{await loadState();route();renderActive();afterLoad();bootSync();setTimeout(()=>{if(!stack.length)whatsNew()},1200)})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
