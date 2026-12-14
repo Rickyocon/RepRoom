@@ -168,6 +168,7 @@ svg.ch{width:100%;height:180px;display:block}
 .sync{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#aeb4bd}
 .sync i{width:8px;height:8px;border-radius:50%;background:#6b7078}
 .sync.on i{background:#4cc38a}
+.sync{background:none;border:0;padding:4px 0;font:inherit;font-size:13px;cursor:pointer}.sync.wait i{background:#e0a84a}
 .pbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 0}.pbar i{display:block;height:100%;background:var(--acc)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
@@ -202,7 +203,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='1.3 · Dec 14';
+const APPV='1.4 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -581,12 +582,116 @@ function setSettings(p){Object.assign(S.settings,p);S.settings.u=Date.now();pers
 let actT;
 function saveActive(now){S.activeU=Date.now();persist();clearTimeout(actT);if(now)push('active','a');else actT=setTimeout(()=>push('active','a'),700)}
 
-/* ---------- sync ---------- */
-// Data lives on this device (IndexedDB). Cloud sync plugs in here: Sync.push is called for every change.
-let sync='local';
-const Sync={push(k,id){}};
-function push(k,id){Sync.push(k,id)}
-function setSync(s){sync=s;const el=$('#sync');if(el){el.className='sync'+(s==='on'?' on':'');el.lastChild.textContent=s==='on'?' Synced to your account':' Saved on this device'}}
+/* ---------- sync (Firebase accounts) ---------- */
+// Data always lives on this device (IndexedDB). When signed in, every change is also written to
+// Firestore at users/<uid>/<kind>/<id> as {u, su, j}: u = edit time (newest wins), su = server time
+// (used to fetch only what changed since last time), j = the item as JSON.
+const FBCFG=null; // Firebase web config goes here
+const EMU=/[?&]emu=1/.test(location.search);
+const CFG=FBCFG||(EMU?{apiKey:'demo-key',authDomain:'demo-reproom.firebaseapp.com',projectId:'demo-reproom',appId:'demo'}:null);
+let sync='local',fauth=null,fdb=null,user=null,unsubs=[],flushing=false,flushT,fbLoad=null,dseq=0;
+const R={};let remoteReady=new Set();
+function push(k,id){if(!S.acct)return;S.dirty=S.dirty||{};S.dirty[k+'|'+id]=++dseq+Date.now();clearTimeout(flushT);flushT=setTimeout(flush,800);if(user)setSync('wait')}
+function setSync(s){sync=s;const el=$('#sync');if(el){el.className='sync'+(s==='on'?' on':s==='wait'?' wait':'');el.lastChild.textContent=' '+syncLabel()}}
+function syncLabel(){return sync==='on'?'Synced':sync==='wait'?(navigator.onLine===false?'Offline · will sync':'Syncing…'):sync==='err'?'Sync paused':S.acct?'Signing in…':'Saved on this device'}
+function loadFB(){if(fbLoad)return fbLoad;fbLoad=new Promise((res,rej)=>{if(window.FB)return res();const s=document.createElement('script');s.src='vendor/firebase.js';s.onload=()=>res();s.onerror=()=>{fbLoad=null;rej(new Error('load'))};document.head.appendChild(s)});return fbLoad}
+async function initFB(){if(!CFG)return false;if(fauth)return true;await loadFB();
+  const app=FB.initializeApp(CFG);fauth=FB.initializeAuth(app,{persistence:[FB.indexedDBLocalPersistence,FB.browserLocalPersistence]});
+  fdb=FB.initializeFirestore(app,{localCache:FB.memoryLocalCache()});
+  if(EMU){FB.connectAuthEmulator(fauth,'http://127.0.0.1:9099',{disableWarnings:true});FB.connectFirestoreEmulator(fdb,'127.0.0.1',8080)}
+  await new Promise(res=>{let first=true;FB.onAuthStateChanged(fauth,u=>{onUser(u);if(first){first=false;res()}})});return true}
+function base(){return 'users/'+user.uid}
+function refFor(k,id){return k==='settings'||k==='active'?FB.doc(fdb,base()+'/meta/'+k):FB.doc(fdb,base()+'/'+k+'/'+id)}
+function docFor(k,id){if(k==='settings')return{u:S.settings.u||0,d:S.settings};if(k==='active')return{u:S.activeU||0,d:{a:S.active}};const it=S[k][id];return it?{u:it.u||0,d:it}:null}
+function blankState(){const onb=true;S={settings:{...DEF,onb},templates:{},workouts:{},exercises:{},programs:{},body:{},notes:{},active:null,activeU:0}}
+function stopListen(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];remoteReady=new Set()}
+function onUser(u){
+  if(!u){user=null;stopListen();if(S.acct){S.acct=null;S.dirty={};persist()}setSync('local');softRender();return}
+  if(user&&user.uid===u.uid)return;
+  user=u;
+  if(S.acct&&S.acct.uid!==u.uid){blankState()}      // someone else's data was on this device
+  if(!S.acct||S.acct.uid!==u.uid)S.acct={uid:u.uid,email:u.email||'',since:{},fresh:1};
+  S.acct.email=u.email||S.acct.email;persist();setSync('wait');listen();softRender()}
+function onErr(e){console.warn('sync',e);setSync('err')}
+function listen(){stopListen();KINDS.forEach(k=>R[k]={});R.settings={};R.active={};
+  const NEED=KINDS.length+2,fresh=!!S.acct.fresh;
+  const ready=k=>{if(remoteReady.has(k))return;remoteReady.add(k);if(remoteReady.size<NEED)return;
+    if(S.acct.fresh){ // first sync on this device: send up anything that's newer here
+      KINDS.forEach(kk=>Object.values(S[kk]).forEach(it=>{if(it&&it.id&&(it.u||0)>(R[kk][it.id]??-1))push(kk,it.id)}));
+      if(R.settings.s==null)push('settings','s');
+      if(S.active&&(S.activeU||0)>(R.active.a??-1))push('active','a');
+      delete S.acct.fresh;persist()}
+    if(!Object.keys(S.dirty||{}).length)setSync('on');else flush()};
+  KINDS.forEach(k=>{const since=S.acct.since[k]||0;const col=FB.collection(fdb,base()+'/'+k);
+    const q=since?FB.query(col,FB.where('su','>',FB.Timestamp.fromMillis(Math.max(0,since-6e4)))):col;
+    unsubs.push(FB.onSnapshot(q,qs=>{let ch=false,mx=S.acct.since[k]||0;
+      qs.docChanges().forEach(c=>{if(c.type==='removed')return;const d=c.doc.data();if(!d.su)return;mx=Math.max(mx,d.su.toMillis());
+        let r;try{r=JSON.parse(d.j)}catch(e){return}if(!r||!r.id)return;R[k][r.id]=r.u||0;const l=S[k][r.id];
+        if(!l||(r.u||0)>(l.u||0)){S[k][r.id]=r;ch=true}else if(!fresh&&(l.u||0)>(r.u||0))push(k,r.id)});
+      if(S.acct)S.acct.since[k]=mx;persist();if(ch)softRender();if(!qs.metadata.fromCache)ready(k)},onErr))});
+  unsubs.push(FB.onSnapshot(refFor('settings'),sn=>{if(sn.exists()){const d=sn.data();if(d.su){let r;try{r=JSON.parse(d.j)}catch(e){}if(r){R.settings.s=r.u||0;
+      if(fresh&&S.acct&&S.acct.fresh||(r.u||0)>(S.settings.u||0)){S.settings={...DEF,...r,eq:{...DEF.eq,...r.eq}};persist();softRender()}}}}
+    if(!sn.metadata.fromCache)ready('settings')},onErr));
+  unsubs.push(FB.onSnapshot(refFor('active'),sn=>{if(sn.exists()){const d=sn.data();if(d.su){let r;try{r=JSON.parse(d.j)}catch(e){}if(r){R.active.a=d.u||0;
+      if((d.u||0)>(S.activeU||0)){S.active=r.a||null;S.activeU=d.u;persist();softRender();if(!S.active)renderActive()}}}}
+    if(!sn.metadata.fromCache)ready('active')},onErr))}
+async function flush(){if(!user||flushing||!S.acct||S.acct.fresh)return;const keys=Object.keys(S.dirty||{});if(!keys.length){setSync('on');return}
+  flushing=true;setSync('wait');
+  try{for(let i=0;i<keys.length;i+=400){const part=keys.slice(i,i+400),seen={};const b=FB.writeBatch(fdb);
+      part.forEach(key=>{const p=key.indexOf('|'),k=key.slice(0,p),id=key.slice(p+1);seen[key]=S.dirty[key];const v=docFor(k,id);if(v)b.set(refFor(k,id),{u:v.u,su:FB.serverTimestamp(),j:JSON.stringify(v.d)})});
+      await b.commit();part.forEach(key=>{if(S.dirty[key]===seen[key])delete S.dirty[key]});persist()}
+    flushing=false;if(Object.keys(S.dirty).length)flushT=setTimeout(flush,300);else setSync('on')}
+  catch(e){flushing=false;console.warn('flush',e);setSync('err');flushT=setTimeout(flush,15000)}}
+addEventListener('online',()=>{if(user)flush()});addEventListener('offline',()=>{if(user&&sync==='wait')setSync('wait')});
+async function bootSync(){if(!S.acct||!CFG)return;try{await initFB()}catch(e){setSync('err')}}
+
+/* account sheet */
+const AERR={'auth/invalid-email':'That email doesn\'t look right.','auth/missing-password':'Enter a password.','auth/weak-password':'Use at least 6 characters for your password.',
+ 'auth/email-already-in-use':'There\'s already an account with that email. Try signing in.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.',
+ 'auth/user-not-found':'No account with that email.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'You\'re offline. Connect to the internet and try again.'};
+const aerr=e=>AERR[e&&e.code]||'Something went wrong. Please try again.';
+function accountSheet(mode='in'){
+  if(!CFG){sheet('Accounts',`<p>Accounts aren't switched on yet. Your data is safe on this device in the meantime.</p>`,`<button class="btn pri" data-a="closeSheet">OK</button>`);return}
+  if(S.acct)return accountInfo();
+  const up=mode==='up';
+  const d=sheet(up?'Create account':'Sign in',`<p class="sm mut" style="margin-top:0">${up?'Your workouts, templates and history sync to every device you sign in on.':'Sign in to sync your workouts across your devices.'}${hasData()?' Anything already on this device is added to your account.':''}</p>
+   <label class="field"><span>Email</span><input class="in" id="aem" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email"></label>
+   <label class="field"><span>Password</span><input class="in" id="apw" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="6">${up?'<span class="xs mut" style="font-weight:400">At least 6 characters.</span>':''}</label>
+   <p class="sm" id="aerr" role="alert" style="color:var(--acc);min-height:1em;margin:4px 0"></p>
+   <div class="row" style="justify-content:space-between">${up?`<button class="btn ghost sm" id="asw">I have an account</button>`:`<button class="btn ghost sm" id="asw">Create an account</button><button class="btn ghost sm" id="afg">Forgot password?</button>`}</div>`,
+   `<button class="btn pri sp" id="ago">${up?'Create account':'Sign in'}</button>`);
+  const em=$('#aem',d),pw=$('#apw',d),er=$('#aerr',d),go=$('#ago',d);
+  $('#asw',d).onclick=()=>{closeSheet();accountSheet(up?'in':'up')};
+  const fg=$('#afg',d);if(fg)fg.onclick=async()=>{er.textContent='';if(!em.value.trim()){er.textContent='Type your email above first.';return}
+    try{await initFB();await FB.sendPasswordResetEmail(fauth,em.value.trim());er.style.color='var(--ok,#4cc38a)';er.textContent='Check your email for a link to reset your password.'}catch(e){er.textContent=aerr(e)}};
+  const run=async()=>{er.textContent='';er.style.color='';go.disabled=true;go.textContent=up?'Creating…':'Signing in…';
+    try{if(!await initFB())throw 0;const e=em.value.trim(),p=pw.value;
+      if(up){const c=await FB.createUserWithEmailAndPassword(fauth,e,p);FB.sendEmailVerification(c.user).catch(()=>{})}else await FB.signInWithEmailAndPassword(fauth,e,p);
+      closeAllSheets();toast(up?'Account created. Syncing…':'Signed in. Syncing…');render()}
+    catch(e){er.textContent=aerr(e);go.disabled=false;go.textContent=up?'Create account':'Sign in'}};
+  go.onclick=run;pw.addEventListener('keydown',e=>{if(e.key==='Enter')run()});setTimeout(()=>em.focus(),50)}
+function hasData(){return KINDS.some(k=>live(k).length)}
+function accountInfo(){
+  const d=sheet('Account',`<p style="margin-top:0">Signed in as <b>${esc(S.acct.email)}</b></p><p class="sm mut">${syncLabel()}. Everything you do here is saved on this device and in your account, so it shows up on any device where you sign in.</p>
+   <div class="field"><button class="btn" id="aout">Sign out</button></div>
+   <div class="field"><span>Delete account</span><p class="xs mut" style="margin:0;font-weight:400">Permanently deletes your account and everything synced to it. Download a backup first if you want to keep your data.</p><button class="btn ghost sm" id="adel" style="justify-self:start;color:var(--acc)">Delete my account</button></div>`,
+   `<button class="btn pri" data-a="closeSheet">Done</button>`);
+  $('#aout',d).onclick=async()=>{const n=Object.keys(S.dirty||{}).length;
+    if(!await confirmBox(n?`${n} change${n>1?'s haven\'t':' hasn\'t'} reached your account yet (you may be offline). Signing out now loses ${n>1?'them':'it'}. This device will be cleared; your data stays in your account.`:'Your data stays in your account. This device will be cleared until you sign in again.','Sign out'))return;
+    stopListen();try{await initFB();await FB.signOut(fauth)}catch(e){}user=null;blankState();persist();closeAllSheets();setSync('local');render();renderActive();toast('Signed out')};
+  $('#adel',d).onclick=()=>deleteAccount()}
+async function deleteAccount(){
+  const d=sheet('Delete account',`<p style="margin-top:0">This permanently deletes your account and all synced workouts, templates and history. It can't be undone.</p>
+   <label class="field"><span>Enter your password to confirm</span><input class="in" id="dpw" type="password" autocomplete="current-password"></label><p class="sm" id="derr" role="alert" style="color:var(--acc);min-height:1em"></p>`,
+   `<button class="btn" data-a="closeSheet">Cancel</button><button class="btn pri" id="dgo">Delete forever</button>`);
+  const er=$('#derr',d),go=$('#dgo',d);
+  go.onclick=async()=>{er.textContent='';go.disabled=true;go.textContent='Deleting…';
+    try{await FB.reauthenticateWithCredential(fauth.currentUser,FB.EmailAuthProvider.credential(S.acct.email,$('#dpw',d).value));
+      stopListen();
+      for(const k of KINDS){const qs=await FB.getDocs(FB.collection(fdb,base()+'/'+k));for(let i=0;i<qs.docs.length;i+=400){const b=FB.writeBatch(fdb);qs.docs.slice(i,i+400).forEach(x=>b.delete(x.ref));await b.commit()}}
+      const b=FB.writeBatch(fdb);b.delete(refFor('settings'));b.delete(refFor('active'));await b.commit();
+      await FB.deleteUser(fauth.currentUser);user=null;blankState();persist();closeAllSheets();setSync('local');render();renderActive();toast('Account deleted')}
+    catch(e){er.textContent=aerr(e);go.disabled=false;go.textContent='Delete forever'}}}
 let renderQ;
 function softRender(){cancelAnimationFrame(renderQ);renderQ=requestAnimationFrame(()=>{const f=document.activeElement;if(f&&f.matches('input,textarea,select')&&document.body.contains(f)){f.addEventListener('blur',softRender,{once:true});return}render();if(!actMin)renderActive()})}
 let loadDone=false;
@@ -1004,7 +1109,7 @@ function vHome(){
   :`<div class="kick">Your home gym</div><h1>Let's build your program</h1><p class="meta">Tell me your equipment and goal. I'll build splits and templates you can start in one tap.</p><div class="row"><button class="btn pri" data-a="gen">${I('spark',18)} Build my program</button><button class="btn" style="background:rgba(255,255,255,.1);border-color:transparent;color:#fff" data-a="startEmpty">Empty workout</button></div>`;
   const days=p?p.days.map((tid,k)=>{const t=S.templates[tid];if(!t||t.del)return'';const last=ws.find(w=>w.tid===tid);return `<div class="day${tid===nx?' next':''}"><span class="n">${k+1}</span><div class="sp"><b>${esc(t.name)}</b><div class="xs mut">${last?'Last: '+dayName(last.start):'Not done yet'}</div></div><button class="btn sm" data-a="startTpl" data-id="${tid}">Start</button></div>`}).join(''):'';
   const extra=p&&p.extra&&p.extra.length?p.extra.map(tid=>{const t=S.templates[tid];if(!t||t.del)return'';return `<div class="day"><span class="n" style="color:var(--acc)">+</span><div class="sp"><b>${esc(t.name)}</b><div class="xs mut">On a rest day or after lifting</div></div><button class="btn sm" data-a="startTpl" data-id="${tid}">Start</button></div>`}).join(''):'';
-  return `<section class="hero"><div class="wrap"><div class="row"><b class="brand">Rep<span>Room</span></b><span id="sync" class="sync${sync==='on'?' on':''}"><i></i> ${sync==='on'?'Synced to your account':'Saved on this device'}</span><span class="sp"></span><button class="ib" data-a="settings" aria-label="Settings">${I('gear')}</button></div>${hero}</div>${DBART}</section>
+  return `<section class="hero"><div class="wrap"><div class="row"><b class="brand">Rep<span>Room</span></b><button id="sync" class="sync${sync==='on'?' on':sync==='wait'?' wait':''}" data-a="account"><i></i> ${syncLabel()}</button><span class="sp"></span><button class="ib" data-a="settings" aria-label="Settings">${I('gear')}</button></div>${hero}</div>${DBART}</section>
   <div class="wrap"><div class="stats"><div class="stat"><b>${thisWk.length}${p?'<span style="font-size:18px;color:var(--mut)">/'+p.days.length+'</span>':''}</b><span>This week</span></div><div class="stat"><b>${streak}</b><span>Week streak</span></div><div class="stat"><b>${fmtVol(thisWk.reduce((a,w)=>a+vol(w),0))}</b><span>${ST().unit} lifted this week</span></div></div>
   ${p?`<div class="sec"><h2>${esc(p.name)}</h2><button class="btn sm" data-a="progMenu" data-id="${p.id}">${I('dots',18)}</button></div><p class="sm mut" style="margin:-6px 0 12px">${esc(GOALS[p.goal]||'')} · ${p.days.length} days a week · suggested ${esc(SCHED[p.days.length]||'')}</p><div class="list">${days}${extra}</div>`:''}
   ${ws.length?`<div class="sec"><h2>Recent</h2><a href="#history" class="btn sm ghost">All history</a></div><div class="list">${ws.slice(0,3).map(wCard).join('')}</div>`:''}
@@ -1160,7 +1265,7 @@ function settingsBody(first){const st=ST();return `${first?`<p style="margin-top
   <div class="field"><span>Auto-fill following sets</span><div class="chips"><button class="chip" data-a="fillToggle" aria-pressed="${st.fill!==false}">${st.fill!==false?'On':'Off'}</button></div><span class="xs mut" style="font-weight:400">Type a weight or reps in one set and the sets below fill in (in gray) to match. Check a set to accept it, or type over it.</span></div>
   <div class="field"><span>Track RPE on sets</span><div class="chips"><button class="chip" data-a="rpeToggle" aria-pressed="${st.rpe!==false}">${st.rpe!==false?'On':'Off'}</button></div></div>
   <div class="field"><span>Rest timer sound</span><div class="chips"><button class="chip" data-a="sound" aria-pressed="${st.sound}">${st.sound?'On':'Off'}</button></div></div>
-  <div class="field"><span>Your data</span><p class="sm" style="margin:0">Everything is saved privately on this device. Accounts with sync across devices are coming soon; until then, download a backup now and then.</p></div>
+  <div class="field"><span>Account</span>${!CFG?`<p class="sm" style="margin:0">Everything is saved privately on this device. Accounts with sync across devices are coming soon; until then, download a backup now and then.</p>`:S.acct?`<p class="sm" style="margin:0">Signed in as <b>${esc(S.acct.email)}</b> · ${syncLabel()}</p><button class="btn sm" data-a="account" style="justify-self:start">Manage account</button>`:`<p class="sm" style="margin:0">Your data is saved on this device only. Create a free account to sync it across your phone, tablet and computer.</p><div class="row"><button class="btn pri sp" data-a="signUp">Create account</button><button class="btn sp" data-a="account">Sign in</button></div>`}</div>
   <div class="field"><span>Backup</span><div class="row"><button class="btn sp" data-a="export">${I('down',18)} Download backup</button><button class="btn sp" data-a="import">Restore</button></div><button class="btn sm ghost" data-a="exportCopy" style="justify-self:start">${I('copy',16)} Copy backup as text</button></div>
   <p class="xs mut">RepRoom is for general fitness tracking and isn't medical advice. Check with a doctor before starting a new program, especially with an injury.</p>
   <p class="xs mut">Version ${APPV}</p>`}`}
@@ -1246,6 +1351,8 @@ function eqSheet(){
 
 /* ---------- events ---------- */
 const A={
+ account:()=>accountSheet('in'),
+ signUp:()=>accountSheet('up'),
  closeSheet:()=>closeSheet(),settings:()=>settingsSheet(false),gen:()=>generator(),
  startEmpty:()=>startFrom(null),
  startTpl:(b)=>{const t=S.templates[b.dataset.id];if(t)startFrom(t,t.pid)},
@@ -1347,8 +1454,8 @@ document.addEventListener('click',e=>{if(swallow){e.stopPropagation();e.preventD
 function route(){const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:'home';render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rEnd)tickRest()});
-window.__hi={exById,allEx};
-(async()=>{await loadState();route();renderActive();afterLoad()})();
+window.__hi={exById,allEx,get S(){return S},get sync(){return sync},get fdb(){return fdb}};
+(async()=>{await loadState();route();renderActive();afterLoad();bootSync()})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
