@@ -168,7 +168,7 @@ svg.ch{width:100%;height:180px;display:block}
 .sync{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#aeb4bd}
 .sync i{width:8px;height:8px;border-radius:50%;background:#6b7078}
 .sync.on i{background:#4cc38a}
-.wh{display:grid;gap:8px}.smenu{display:grid;gap:8px}.smenu button{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;width:100%}.smenu b{display:block;font-size:16px}.smenu small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.smenu .si{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--line);flex:none}.smenu .si.hot{background:var(--acc);color:#fff}.sync.so{color:var(--acc);font-weight:600}.sync.so i{background:var(--acc)}.whc{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit}.whc b{font-size:16px}.whc span{font-size:13px;color:var(--mut)}.whc[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.hero .row .btn{white-space:nowrap}.wh{display:grid;gap:8px}.smenu{display:grid;gap:8px}.smenu button{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;width:100%}.smenu b{display:block;font-size:16px}.smenu small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.smenu .si{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--line);flex:none}.smenu .si.hot{background:var(--acc);color:#fff}.sync.so{color:var(--acc);font-weight:600}.sync.so i{background:var(--acc)}.whc{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit}.whc b{font-size:16px}.whc span{font-size:13px;color:var(--mut)}.whc[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 .sync{background:none;border:0;padding:4px 0;font:inherit;font-size:13px;cursor:pointer}.sync.wait i{background:#e0a84a}
 .pbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 0}.pbar i{display:block;height:100%;background:var(--acc)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
@@ -204,7 +204,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='1.8 · Dec 14';
+const APPV='1.9 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -1160,8 +1160,7 @@ function vHome(){
   const ws=doneW();const wk=weekStart();const thisWk=ws.filter(w=>w.start>=wk);
   let streak=0;for(let k=0;k<104;k++){const s=wk-k*7*864e5,e=s+7*864e5;if(ws.some(w=>w.start>=s&&w.start<e))streak++;else if(k>0)break}
   const hero=nt?`<div class="kick">Next up${p?' · '+esc(p.name):''}</div><h1>${esc(nt.name)}</h1><p class="meta">${nt.ex.length} exercises · ~${Math.round(nt.ex.reduce((a,e)=>a+(e.n||3)*((e.rest||90)+40),0)/60)} min<br>${esc(nt.ex.slice(0,3).map(e=>exById(e.ex).name).join(', '))}${nt.ex.length>3?'…':''}</p><div class="row"><button class="btn pri" data-a="startTpl" data-id="${nt.id}">${I('play',18)} Start workout</button><button class="btn" style="background:rgba(255,255,255,.1);border-color:transparent;color:#fff" data-a="startEmpty">Empty</button></div>`
-  :ST().where==='gym'?`<div class="kick">Your gym</div><h1>Let's get to work</h1><p class="meta">Pick a ready-made workout like Push, Pull or Legs, build your own template as you go, or let me build a full gym program.</p><div class="row"><button class="btn pri" data-a="goStarters">${I('play',18)} Pick a workout</button><button class="btn" style="background:rgba(255,255,255,.1);border-color:transparent;color:#fff" data-a="gen">Build program</button></div>`
-  :`<div class="kick">${ST().where==='both'?'Home + gym':'Your home gym'}</div><h1>Let's build your program</h1><p class="meta">${ST().where==='both'?'Tell me your goal and which days you hit the gym. I\'ll build a program that uses the gym on gym days and your own gear at home.':'Tell me your equipment and goal. I\'ll build splits and templates you can start in one tap.'}</p><div class="row"><button class="btn pri" data-a="gen">${I('spark',18)} Build my program</button><button class="btn" style="background:rgba(255,255,255,.1);border-color:transparent;color:#fff" data-a="goStarters">Ready-made</button></div>`;
+  :(()=>{const w=ST().where;return `<div class="kick">${w==='gym'?'Your gym':w==='both'?'Home + gym':'Your home gym'}</div><h1>Let's build your program</h1><p class="meta">${w==='gym'?'Tell me your goal and how often you train. I\'ll build a gym program with splits and templates you can start in one tap.':w==='both'?'Tell me your goal and which days you hit the gym. I\'ll build a program that uses the gym on gym days and your own gear at home.':'Tell me your equipment and goal. I\'ll build splits and templates you can start in one tap.'}</p><div class="row"><button class="btn pri" data-a="gen">${I('spark',18)} Build my program</button><button class="btn" style="background:#2a2f37;border-color:transparent;color:#fff" data-a="goWorkouts">Start workout</button></div>`})();
   const days=p?p.days.map((tid,k)=>{const t=S.templates[tid];if(!t||t.del)return'';const last=ws.find(w=>w.tid===tid);return `<div class="day${tid===nx?' next':''}"><span class="n">${k+1}</span><div class="sp"><b>${esc(t.name)}</b><div class="xs mut">${last?'Last: '+dayName(last.start):'Not done yet'}</div></div><button class="btn sm" data-a="startTpl" data-id="${tid}">Start</button></div>`}).join(''):'';
   const extra=p&&p.extra&&p.extra.length?p.extra.map(tid=>{const t=S.templates[tid];if(!t||t.del)return'';return `<div class="day"><span class="n" style="color:var(--acc)">+</span><div class="sp"><b>${esc(t.name)}</b><div class="xs mut">On a rest day or after lifting</div></div><button class="btn sm" data-a="startTpl" data-id="${tid}">Start</button></div>`}).join(''):'';
   const condDone=p&&p.condN?thisWk.filter(w=>p.extra.includes(w.tid)&&S.templates[w.tid]&&S.templates[w.tid].cond).length:0;
@@ -1451,6 +1450,7 @@ const A={
  signUp:()=>accountSheet('up'),
  closeSheet:()=>closeSheet(),settings:()=>settingsSheet(false),gen:()=>generator(),
  startEmpty:()=>startFrom(null),
+ goWorkouts:()=>{location.hash='workouts';tab='workouts';render();scrollTo(0,0)},
  goStarters:()=>{location.hash='workouts';tab='workouts';render();setTimeout(()=>{const h=[...document.querySelectorAll('.sec h2')].find(x=>x.textContent==='Ready-made workouts');if(h)h.scrollIntoView({block:'start'})},30)},
  startTpl:(b)=>{const t=S.templates[b.dataset.id];if(t)startFrom(t,t.pid)},
  openAct:()=>openAct(),minAct:()=>{actMin=true;renderActive()},
