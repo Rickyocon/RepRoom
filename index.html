@@ -213,7 +213,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.9 · Dec 14';
+const APPV='2.9.1 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -244,8 +244,16 @@ const EXRAW=[
 ['db_fly','Dumbbell Fly','Chest','db bench','w','chest','Soft elbows, open wide until you feel a chest stretch, hug back up.'],
 ['incl_fly','Incline Dumbbell Fly','Chest','db bench','w','chest','Bench at 30°. Same fly arc, stretch upper chest.'],
 ['squeeze','Squeeze Press','Chest','db bench','w','chest hpush2','Press the bells together the whole rep. Slow down, squeeze up.'],
-['pushup','Push-Up','Chest','','r','hpush2 chest','Body in one line, chest to floor, full lockout.'],
+['pushup','Push-Up','Chest','','r','hpush hpush2 chest','Body in one line, chest to floor, full lockout.'],
 ['deficit_pu','Deficit Push-Up (on dumbbells)','Chest','db','r','chest','Hands on the dumbbell handles for extra depth.'],
+['bw_decline','Decline Push-Up','Chest','','r','ipush chest','Feet up on a chair or step, hands on the floor. Lower your upper chest to the floor and press up.'],
+['bw_chairdip','Chair Dip','Triceps','','r','tri','Hands on the edge of a sturdy chair behind you, legs out. Lower until elbows hit 90°, press back up.'],
+['bw_slrdl','Single-Leg Romanian Deadlift','Hamstrings','','r','hinge hinge2 ham','Stand on one leg, hinge at the hips with a flat back, reach toward the floor, then squeeze back up.'],
+['door_row','Doorframe Row','Back','','r','hpull hpull2','Grip both sides of a sturdy doorframe, feet close to it, lean back with a straight body. Pull your chest to the frame.'],
+['table_row','Table Row','Back','','r','hpull vpull','Lie under a sturdy table that will not tip, grip the edge, body straight. Pull your chest up to the table.'],
+['rev_angel','Reverse Snow Angel','Back','','r','rear traps','Lie face down, arms by your sides hovering off the floor. Sweep them overhead and back, squeezing your shoulder blades.'],
+['prone_ytw','Prone Y-T-W Raise','Shoulders','','r','rear traps','Lie face down. Lift your arms into a Y, then a T, then a W, thumbs up, squeezing your upper back each time.'],
+['door_curl','Doorframe Curl','Biceps','','r','bi','Hold a doorframe at chest height with one hand, lean back with a straight arm, then curl yourself in.'],
 ['pullup','Pull-Up','Back','pu','r','vpull','Full hang to chin over bar. Drive elbows down to your back pockets.'],
 ['chinup','Chin-Up','Back','pu','r','vpull','Palms facing you. Chest to bar.'],
 ['band_pd','Band Lat Pulldown','Back','band','r','vpull','Anchor band high, pull elbows to ribs.'],
@@ -311,9 +319,9 @@ const EXRAW=[
 ['leg_raise','Lying Leg Raise','Core','bench','r','core','Lie on the bench holding behind your head, raise straight legs, lower slowly.'],
 ['side_bend','Dumbbell Side Bend','Core','db','w','core','One bell, bend sideways and come back up with the obliques.'],
 ['hang_knee','Hanging Knee Raise','Core','pu','r','core','From a dead hang, bring knees to chest without swinging.'],
-['bw_squat','Bodyweight Squat','Quads','','r','bwsq','Sit back and down, chest tall, full depth.'],
-['bw_lunge','Bodyweight Reverse Lunge','Quads','','r','bwlunge','Step back, knee kisses the floor, drive up. Reps per leg.'],
-['pike_pu','Pike Push-Up','Shoulders','','r','bwpush','Hips high in an upside-down V, lower your head toward the floor, press back.'],
+['bw_squat','Bodyweight Squat','Quads','','r','bwsq squat squat2','Sit back and down, chest tall, full depth.'],
+['bw_lunge','Bodyweight Reverse Lunge','Quads','','r','bwlunge lunge lunge2','Step back, knee kisses the floor, drive up. Reps per leg.'],
+['pike_pu','Pike Push-Up','Shoulders','','r','bwpush vpush vpush2','Hips high in an upside-down V, lower your head toward the floor, press back.'],
 ['jump_sq','Jump Squat','Quads','','r','bwpower','Quarter-to-half squat, explode up, land soft.'],
 ['farmer','Farmer\'s Carry','Full body','db','wt','carry','Heaviest bells you can hold, walk tall.'],
 ['suitcase','Suitcase Carry','Core','db','wt','core carry','One heavy bell, walk without leaning. Time per side.'],
@@ -494,10 +502,10 @@ const EXRAW2=[
 ['db_bench_jump','Dumbbell Step-Over','Quads','db bench','w','lunge2','Step up and over the bench, alternate legs.'],
 // bodyweight
 ['bw_diamond','Diamond Push-Up','Triceps','','r','tri','Hands together under the chest.'],
-['bw_wide','Wide Push-Up','Chest','','r','chest','Hands wider than shoulders.'],
+['bw_wide','Wide Push-Up','Chest','','r','chest hpush2','Hands wider than shoulders.'],
 ['bw_decline_pu','Decline Push-Up','Chest','bench','r','chest','Feet on the bench for upper chest.'],
-['bw_hspu','Handstand Push-Up','Shoulders','','r','bwpush','Against a wall, lower head to the floor, press up.'],
-['bw_pistol','Pistol Squat','Quads','','r','bwsq','One leg, other leg straight out, squat deep.'],
+['bw_hspu','Handstand Push-Up','Shoulders','','r','bwpush vpush2','Against a wall, lower head to the floor, press up.'],
+['bw_pistol','Pistol Squat','Quads','','r','bwsq squat2 quad','One leg, other leg straight out, squat deep.'],
 ['bw_nordic','Nordic Curl','Hamstrings','','r','ham','Anchor heels, lower slowly from the knees, catch yourself.'],
 ['bw_wallsit','Wall Sit','Quads','','t','quad','Thighs parallel, back on the wall.'],
 ['bw_calf','Bodyweight Calf Raise','Calves','','r','calf','On a step, full range.'],
@@ -784,14 +792,16 @@ function genProgram(o){
   const D=cycleDays(o.days,o.split,false),sp=o.split==='auto'?autoSplit(o.days):o.split;
   const days=D.map(([name,slots,v],di)=>{
    const nm=sp==='ppl'&&(D.length>3||v)?name+' '+'ABCD'[v]:v&&sp!=='ulppl'?name+' '+['','II','III','IV'][v]:name;
-   const build=L=>{
+   const build=(L,m=o.bw)=>{
     const used=new Set(),ex=[];let first=true;
-    for(const p of slots){if(ex.length>=cnt)break;const x=pick(p,v,used,o.bw,L);if(!x)continue;used.add(x.id);const sc=scheme(x,p,first&&COMP.has(p),o.goal);if(COMP.has(p))first=false;ex.push({ex:x.id,n:sc.n,lo:sc.lo,hi:sc.hi,rest:sc.rest})}
+    for(const p of slots){if(ex.length>=cnt)break;const x=pick(p,v,used,m,L);if(!x)continue;used.add(x.id);const sc=scheme(x,p,first&&COMP.has(p),o.goal);if(COMP.has(p))first=false;ex.push({ex:x.id,n:sc.n,lo:sc.lo,hi:sc.hi,rest:sc.rest})}
     // dumbbell-friendly ordering: compounds first already; lean goal gets finisher
-    if(o.goal==='lean'&&o.len>=45){const f=pick('power',di,used,o.bw,L);if(f)ex.push({ex:f.id,n:3,lo:10,hi:12,rest:45})}
+    if(o.goal==='lean'&&o.len>=45){const f=pick('power',di,used,m,L);if(f)ex.push({ex:f.id,n:3,lo:10,hi:12,rest:45})}
     return ex};
-   if(o.loc==='mix')return {name:nm+' · Home',ex:build('home'),loc:'home',gym:{name:nm+' · Gym',ex:build('gym'),loc:'gym'}};
-   const L=o.loc==='gym'?'gym':'home';return {name:nm,ex:build(L),loc:L};
+   // No usable equipment for this day (e.g. nothing at home with "equipment only"): fall back to bodyweight so the day is never empty.
+   const bld=L=>{const x=build(L);return x.length<2&&o.bw!=='hybrid'?build(L,'hybrid'):x};
+   if(o.loc==='mix')return {name:nm+' · Home',ex:bld('home'),loc:'home',gym:{name:nm+' · Gym',ex:bld('gym'),loc:'gym'}};
+   const L=o.loc==='gym'?'gym':'home';return {name:nm,ex:bld(L),loc:L};
   });
   const extra=[];const XL=o.loc==='gym'?'gym':'home';const eq=o.loc==='mix'?myEq():eqFor(XL);const H=o.bw==='hybrid';
   const E=(ex,n,lo,hi,rest)=>({ex,n,lo,hi,rest});
@@ -1194,7 +1204,8 @@ const FOCUS={full:['Full Body',[SPL.fb[0][1],SPL.fb[1][1],SPL.fb[2][1]]],upper:[
  chest:['Chest & Triceps',[['hpush','ipush','chest','hpush2','tri','tri','side','chest']]],back:['Back & Biceps',[['vpull','hpull','hpull2','rear','bi','bi','traps','vpull']]],
  arms:['Shoulders & Arms',[['vpush','side','rear','vpush2','bi','tri','bi','tri']]],glutes:['Glutes & Hamstrings',[['hinge','glute','lunge','ham','glute','hinge2','calf','core']]],
  core:['Core',[['core','core','core','core','core','core']]]};
-function genOne(o){const cnt={30:4,45:5,60:6,75:7,90:8,120:10}[o.len]||6;const [label,lists]=FOCUS[o.focus];const slots=lists[o.v%lists.length];const v=Math.floor(o.v/lists.length);
+function genOne(o){const r=genOne0(o);if(r.ex.length<2&&o.bw!=='hybrid'){const h=genOne0({...o,bw:'hybrid'});if(h.ex.length>r.ex.length)return {...h,bwFallback:1}}return r}
+function genOne0(o){const cnt={30:4,45:5,60:6,75:7,90:8,120:10}[o.len]||6;const [label,lists]=FOCUS[o.focus];const slots=lists[o.v%lists.length];const v=Math.floor(o.v/lists.length);
   const used=new Set(),ex=[];let first=true;const L=o.loc;
   for(const p of slots){if(ex.length>=cnt)break;const x=pick(p,v+ex.length*(o.focus==='core'?1:0),used,o.bw,L);if(!x)continue;used.add(x.id);const sc=scheme(x,p,first&&COMP.has(p),o.goal);if(COMP.has(p))first=false;ex.push({ex:x.id,n:sc.n,lo:sc.lo,hi:sc.hi,rest:sc.rest})}
   if(o.goal==='lean'&&o.len>=45&&o.focus!=='core'){const f=pick('power',o.v,used,o.bw,L);if(f)ex.push({ex:f.id,n:3,lo:10,hi:12,rest:45})}
