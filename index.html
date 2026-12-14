@@ -131,7 +131,7 @@ nav.tabs a[aria-current=page]{color:var(--acc)}
 /* exercise list */
 .exl{display:grid}
 .exi{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);text-align:left;width:100%}
-.exi .ico{width:56px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none;overflow:hidden}.exi .ico svg{width:56px;height:36px}
+.exi .ico,.card .ico{width:56px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none;overflow:hidden}.exi .ico svg{width:56px;height:36px}
 .btn{text-decoration:none}body:has(#act[hidden]) #rest{bottom:calc(132px + env(safe-area-inset-bottom))}
 .demo{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 14px;padding:8px}.demo svg{width:100%;max-height:260px;display:block}
 .exi.sel{background:var(--accs);border-radius:12px}
@@ -204,7 +204,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='1.9 · Dec 14';
+const APPV='2.0 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -1145,7 +1145,8 @@ function starterSheet(s){const miss=stMissing(s);
   `<button class="btn" id="stsave">Save to my templates</button><button class="btn pri" id="stgo">${I('play',18)} Start</button>`,{tall:true});
   const tpl=()=>({id:nid(),name:s.name,ex:clone(s.ex),loc:stLoc(s),from:s.id});
   $('#stsave',d).onclick=()=>{put('templates',tpl());closeSheet();toast(`“${s.name}” added to My templates`);render()};
-  $('#stgo',d).onclick=()=>{startFrom(tpl())}}
+  $('#stgo',d).onclick=()=>{startFrom(tpl())};
+  const ap=activeProg();if(ap){const b=document.createElement('button');b.className='btn full';b.style.marginTop='12px';b.innerHTML=I('plus',18)+' Add to my program';b.onclick=()=>{addToProg(tpl(),ap);closeSheet();toast(`“${s.name}” added to your program`);render()};$('.sb',d).appendChild(b)}}
 
 /* ---------- views ---------- */
 let tab='home';
@@ -1161,8 +1162,8 @@ function vHome(){
   let streak=0;for(let k=0;k<104;k++){const s=wk-k*7*864e5,e=s+7*864e5;if(ws.some(w=>w.start>=s&&w.start<e))streak++;else if(k>0)break}
   const hero=nt?`<div class="kick">Next up${p?' · '+esc(p.name):''}</div><h1>${esc(nt.name)}</h1><p class="meta">${nt.ex.length} exercises · ~${Math.round(nt.ex.reduce((a,e)=>a+(e.n||3)*((e.rest||90)+40),0)/60)} min<br>${esc(nt.ex.slice(0,3).map(e=>exById(e.ex).name).join(', '))}${nt.ex.length>3?'…':''}</p><div class="row"><button class="btn pri" data-a="startTpl" data-id="${nt.id}">${I('play',18)} Start workout</button><button class="btn" style="background:rgba(255,255,255,.1);border-color:transparent;color:#fff" data-a="startEmpty">Empty</button></div>`
   :(()=>{const w=ST().where;return `<div class="kick">${w==='gym'?'Your gym':w==='both'?'Home + gym':'Your home gym'}</div><h1>Let's build your program</h1><p class="meta">${w==='gym'?'Tell me your goal and how often you train. I\'ll build a gym program with splits and templates you can start in one tap.':w==='both'?'Tell me your goal and which days you hit the gym. I\'ll build a program that uses the gym on gym days and your own gear at home.':'Tell me your equipment and goal. I\'ll build splits and templates you can start in one tap.'}</p><div class="row"><button class="btn pri" data-a="gen">${I('spark',18)} Build my program</button><button class="btn" style="background:#2a2f37;border-color:transparent;color:#fff" data-a="goWorkouts">Start workout</button></div>`})();
-  const days=p?p.days.map((tid,k)=>{const t=S.templates[tid];if(!t||t.del)return'';const last=ws.find(w=>w.tid===tid);return `<div class="day${tid===nx?' next':''}"><span class="n">${k+1}</span><div class="sp"><b>${esc(t.name)}</b><div class="xs mut">${last?'Last: '+dayName(last.start):'Not done yet'}</div></div><button class="btn sm" data-a="startTpl" data-id="${tid}">Start</button></div>`}).join(''):'';
-  const extra=p&&p.extra&&p.extra.length?p.extra.map(tid=>{const t=S.templates[tid];if(!t||t.del)return'';return `<div class="day"><span class="n" style="color:var(--acc)">+</span><div class="sp"><b>${esc(t.name)}</b><div class="xs mut">On a rest day or after lifting</div></div><button class="btn sm" data-a="startTpl" data-id="${tid}">Start</button></div>`}).join(''):'';
+  const days=p?p.days.map((tid,k)=>{const t=S.templates[tid];if(!t||t.del)return'';const last=ws.find(w=>w.tid===tid);return `<div class="day${tid===nx?' next':''}" data-a="tplView" data-id="${tid}" role="button" tabindex="0" style="cursor:pointer"><span class="n">${k+1}</span><div class="sp"><b>${esc(t.name)}</b><div class="xs mut">${last?'Last: '+dayName(last.start):'Not done yet'}</div></div><button class="btn sm" data-a="startTpl" data-id="${tid}">Start</button></div>`}).join(''):'';
+  const extra=p&&p.extra&&p.extra.length?p.extra.map(tid=>{const t=S.templates[tid];if(!t||t.del)return'';return `<div class="day" data-a="tplView" data-id="${tid}" role="button" tabindex="0" style="cursor:pointer"><span class="n" style="color:var(--acc)">+</span><div class="sp"><b>${esc(t.name)}</b><div class="xs mut">On a rest day or after lifting</div></div><button class="btn sm" data-a="startTpl" data-id="${tid}">Start</button></div>`}).join(''):'';
   const condDone=p&&p.condN?thisWk.filter(w=>p.extra.includes(w.tid)&&S.templates[w.tid]&&S.templates[w.tid].cond).length:0;
   const condHead=p&&p.condN?`<p class="sm" style="margin:14px 0 6px"><b>Conditioning</b> <span class="mut">· ${condDone} of ${p.condN} this week</span></p>`:'';
   return `<section class="hero"><div class="wrap"><div class="row"><b class="brand">Rep<span>Room</span></b><button id="sync" class="sync${sync==='on'?' on':sync==='wait'?' wait':!S.acct&&CFG?' so':''}" data-a="${S.acct?'account':'acctHome'}"><i></i> ${syncLabel()}</button><span class="sp"></span><button class="ib" data-a="settings" aria-label="Settings">${I('gear')}</button></div>${hero}</div>${DBART}</section>
@@ -1171,17 +1172,31 @@ function vHome(){
   ${ws.length?`<div class="sec"><h2>Recent</h2><a href="#history" class="btn sm ghost">All history</a></div><div class="list">${ws.slice(0,3).map(wCard).join('')}</div>`:''}
   <div class="sec"><h2>Quick start</h2></div><div class="list"><button class="btn full" data-a="startEmpty">${I('plus')} Start an empty workout</button>${p?`<button class="btn full" data-a="gen">${I('spark')} Build a new program</button>`:''}</div></div>`;
 }
-function tplCard(t){return `<div class="card tpl"><div class="row" style="align-items:start"><div class="sp"><h3>${esc(t.name)}${ST().where==='both'&&t.loc&&!/· (Gym|Home)$/.test(t.name)?` <span class="tag">${t.loc==='gym'?'Gym':'Home'}</span>`:''}</h3><p>${esc(t.ex.map(e=>(e.n||3)+' × '+exById(e.ex).name).join(', '))||'No exercises'}</p></div><button class="ib" data-a="tplMenu" data-id="${t.id}" aria-label="Template options">${I('dots')}</button></div><button class="btn pri sm" data-a="startTpl" data-id="${t.id}">${I('play',16)} Start</button></div>`}
+function progOf(id){return live('programs').find(p=>p.days.includes(id)||(p.extra||[]).includes(id))||null}
+function addToProg(src,p,o={}){p=S.programs[p.id];const id=nid();put('templates',{...clone(src),id,pid:p.id,name:o.name||src.name,u:0});put('programs',{...p,days:[...p.days,id]});return id}
+function estMin(t){return Math.round(t.ex.reduce((a,e)=>a+(e.n||3)*((e.rest||90)+40),0)/60)}
+function tplCard(t,tag){return `<div class="card tpl"><div class="row" style="align-items:start"><button class="sp" data-a="tplView" data-id="${t.id}" style="text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit"><h3>${esc(t.name)}${tag?` <span class="tag">${esc(tag)}</span>`:''}${ST().where==='both'&&t.loc&&!/· (Gym|Home)$/.test(t.name)?` <span class="tag">${t.loc==='gym'?'Gym':'Home'}</span>`:''}</h3><p>${esc(t.ex.map(e=>(e.n||3)+' × '+exById(e.ex).name).join(', '))||'No exercises'}</p></button><button class="ib" data-a="tplMenu" data-id="${t.id}" aria-label="Template options">${I('dots')}</button></div><div class="row"><button class="btn pri sm" data-a="startTpl" data-id="${t.id}">${I('play',16)} Start</button><button class="btn sm" data-a="tplEdit" data-id="${t.id}">${I('edit',16)} Edit</button></div></div>`}
+function progTpls(p){const L=(ids,f)=>ids.map((id,k)=>[S.templates[id],f(id,k)]).filter(x=>x[0]&&!x[0].del);return [...L(p.days,(id,k)=>'Day '+(k+1)),...L(p.extra||[],id=>S.templates[id]&&S.templates[id].cond?'Conditioning':'Extra')]}
 function vWorkouts(){
-  const T=live('templates');const progs=live('programs').sort((a,b)=>b.u-a.u);
+  const T=live('templates');const progs=live('programs').sort((a,b)=>b.u-a.u);const ap=activeProg();
   const inProg=new Set(progs.flatMap(p=>[...p.days,...(p.extra||[])]));
   const mine=T.filter(t=>!inProg.has(t.id)).sort((a,b)=>a.name.localeCompare(b.name));
+  const others=progs.filter(p=>!ap||p.id!==ap.id);
   return `<div class="wrap"><div class="sec" style="margin-top:28px"><h1 class="sp">Workouts</h1><button class="btn pri sm" data-a="newTpl">${I('plus',18)} Template</button></div>
-  <div class="list"><button class="btn full" data-a="startEmpty">Start an empty workout</button><button class="btn full" data-a="gen">${I('spark')} ${ST().where==='gym'?'Generate a gym program':'Generate a program from my equipment'}</button></div>
-  <div class="sec"><h2>My templates</h2></div>${mine.length?`<div class="list">${mine.map(tplCard).join('')}</div>`:'<p class="mut sm">Templates you build yourself land here. Tap “Template” to make one, pick a ready-made workout below, or save a finished workout as a template.</p>'}
+  <div class="list"><button class="btn full" data-a="startEmpty">Start an empty workout</button></div>
+  <div class="sec"><h2>Program workouts</h2>${ap?`<button class="btn sm" data-a="progMenu" data-id="${ap.id}" aria-label="Program options">${I('dots',18)}</button>`:''}</div>
+  ${ap?`<p class="sm mut" style="margin:-6px 0 12px"><b style="color:var(--ink)">${esc(ap.name)}</b> · edits here update your program</p><div class="list">${progTpls(ap).map(([t,tag])=>tplCard(t,tag)).join('')}<button class="btn full" data-a="progAdd">${I('plus')} Add a workout to this program</button></div>`
+   :`<div class="card"><p class="sm" style="margin:0 0 10px">You don't have a program yet. Build one and its workouts show up here, ready to view and edit.</p><button class="btn pri sm" data-a="gen">${I('spark',16)} Build my program</button></div>`}
+  <div class="sec"><h2>My templates</h2></div>${mine.length?`<div class="list">${mine.map(t=>tplCard(t)).join('')}</div>`:'<p class="mut sm">Templates you build yourself land here. Tap “Template” to make one, pick a ready-made workout below, or save a finished workout as a template.</p>'}
   ${startersBlock()}
-  ${progs.map(p=>`<div class="sec"><h2>${esc(p.name)}${p.id===ST().prog?' <span class="tag">Active</span>':''}</h2><button class="btn sm" data-a="progMenu" data-id="${p.id}">${I('dots',18)}</button></div><div class="list">${[...p.days,...(p.extra||[])].map(id=>S.templates[id]).filter(t=>t&&!t.del).map(tplCard).join('')}</div>`).join('')}</div>`;
+  ${others.length?`<div class="sec"><h2>Other programs</h2></div>${others.map(p=>`<div class="sec" style="margin-top:8px"><h3 class="sp" style="margin:0">${esc(p.name)}</h3><button class="btn sm" data-a="progMenu" data-id="${p.id}">${I('dots',18)}</button></div><div class="list">${progTpls(p).map(([t,tag])=>tplCard(t,tag)).join('')}</div>`).join('')}`:''}</div>`;
 }
+function tplView(t){const p=progOf(t.id);const k=p?p.days.indexOf(t.id):-1;
+  sheet(t.name,`<p class="sm mut" style="margin-top:0">${p?esc(k>=0?'Day '+(k+1)+' · '+p.name:p.name):'Template'} · ${t.ex.length} exercises · ~${estMin(t)} min${t.loc&&ST().where==='both'?' · '+(t.loc==='gym'?'Gym':'Home'):''}</p>
+  ${t.note?`<div class="card" style="margin-bottom:12px">${I('pin',14)} ${esc(t.note)}</div>`:''}
+  <div class="list">${t.ex.map(e=>{const x=exById(e.ex);const last=lastFor(e.ex);const ls=last&&last.sets.filter(s=>s.done!==false&&s.k!=='w');const top=ls&&ls.length?ls[ls.length-1]:null;
+   return `<div class="row card" style="padding:10px 12px;gap:12px"><span class="ico">${thumb(x)}</span><div class="sp"><b>${esc(x.name)}</b><div class="xs mut">${x.type==='x'||x.type==='c'?'':(e.n||3)+' × '}${esc(targetTxt({...e,sets:{length:e.n||3}},x))} · rest ${restTxt(e.rest||ST().rest)}${e.rpe?' · RPE '+e.rpe:''}</div>${top?`<div class="xs" style="color:var(--acc);margin-top:2px">Last time: ${esc(fmtSet(top,x.type))}</div>`:''}</div></div>`}).join('')||'<p class="mut sm">No exercises yet.</p>'}</div>`,
+  `<button class="btn" data-a="closeSheet">Close</button><button class="btn pri" data-a="startTpl" data-id="${t.id}">${I('play',18)} Start</button>`,{tall:true})}
 function wCard(w){const prs=w.prs||[];return `<button class="card wk" data-a="wDetail" data-id="${w.id}" style="text-align:left;width:100%"><div class="row"><h3 class="sp">${esc(w.name)}</h3>${prs.length?`<span class="pr">${prs.length} PR${prs.length>1?'s':''}</span>`:''}</div><div class="kv"><span>${dayName(w.start)}</span><span><b>${dur((w.end||w.start)-w.start)}</b></span><span><b>${fmtVol(vol(w))}</b> ${ST().unit}</span><span><b>${nSets(w)}</b> sets</span></div><ul>${w.ex.slice(0,6).map(e=>{const x=exById(e.ex);const best=x.type==='w'?e.sets.reduce((b,s)=>e1(s.w,s.r)>e1(b?.w,b?.r)?s:b,null):e.sets[e.sets.length-1];return `<li><span>${e.sets.length} × ${esc(x.name)}</span><span class="mut">${best?esc(fmtSet(best,x.type)):''}</span></li>`}).join('')}${w.ex.length>6?`<li class="mut">+ ${w.ex.length-6} more</li>`:''}</ul></button>`}
 function vHistory(){
   const ws=doneW();if(!ws.length)return `<div class="wrap"><h1 style="margin-top:28px">History</h1><div class="empty">${I('hist',40)}<p>Finished workouts show up here with every set, weight and PR.</p><button class="btn pri" data-a="startEmpty">Start a workout</button></div></div>`;
@@ -1264,7 +1279,7 @@ function picker({multi=true,title='Add exercises',onPick,mus=''}){
 function refreshExLists(){const t=top_();if(t&&t.el._pick){$('#pkl',t.el).innerHTML=exList(t.el._pick.sel,'pickEx');t.el.querySelectorAll('.search .chip').forEach(c=>{const a=c.dataset.a;c.setAttribute('aria-pressed',a==='exMine'?exMine:(c.dataset.id||'')===exMus)})}else{const l=$('#exl');if(l){l.innerHTML=exList(null,'exInfo');document.querySelectorAll('#main .search .chip').forEach(c=>{const a=c.dataset.a;c.setAttribute('aria-pressed',a==='exMine'?exMine:(c.dataset.id||'')===exMus)})}}}
 
 /* template editor */
-function tplEditor(t){
+function tplEditor(t,opts={}){
   const T=clone(t||{id:nid(),name:'New template',ex:[],note:''});
   const body=()=>`<label class="field"><span>Name</span><input class="in" id="tname" value="${esc(T.name)}"></label>
   <label class="field"><span>${I('pin',14)} Sticky note (shows every time you start this)</span><textarea class="in" id="tnote" style="min-height:60px" placeholder="Optional, e.g. Go light on pressing this week, shoulder tweak">${esc(T.note||'')}</textarea></label>
@@ -1278,7 +1293,7 @@ function tplEditor(t){
   const sync_=()=>{T.name=$('#tname',d).value.trim()||'Untitled';T.note=$('#tnote',d).value.trim();d.querySelectorAll('.ter').forEach(r=>{const e=T.ex[+r.dataset.k];r.querySelectorAll('[data-t]').forEach(i=>{const v=num(i.value);e[i.dataset.t]=v==null?null:v})})};
   const re=()=>{sync_();const y=sb.scrollTop;sb.innerHTML=body();sb.scrollTop=y};
   d._tpl={T,sync:sync_,re:()=>{const y=sb.scrollTop;sb.innerHTML=body();sb.scrollTop=y},re2:re};
-  $('#tsave',d).onclick=()=>{sync_();T.ex.forEach(e=>{e.n=Math.max(1,Math.min(20,Math.round(e.n||3)))});put('templates',T);closeSheet();toast('Template saved');render()};
+  $('#tsave',d).onclick=()=>{sync_();T.ex.forEach(e=>{e.n=Math.max(1,Math.min(20,Math.round(e.n||3)))});put('templates',T);closeSheet();if(opts.onSave)opts.onSave(T);else toast('Template saved');render()};
 }
 
 /* generator */
@@ -1496,7 +1511,20 @@ const A={
  delEx:(b)=>confirmBox('Delete this custom exercise? Past workouts keep their sets.','Delete',true).then(ok=>{if(ok){del('exercises',b.dataset.id);closeAllSheets();render()}}),
  wDetail:(b)=>wDetail(b.dataset.id),
  newTpl:()=>tplEditor(null),
- tplMenu:(b)=>{const t=S.templates[b.dataset.id];menu(t.name,[{label:'Start workout',icon:'play',run:()=>startFrom(t,t.pid)},{label:'Edit template',icon:'edit',run:()=>tplEditor(t)},{label:'Duplicate',icon:'copy',run:()=>{put('templates',{...clone(t),id:nid(),pid:null,name:t.name+' copy'});render()}},{label:'Delete template',icon:'trash',danger:true,run:()=>confirmBox(`Delete “${t.name}”?`,'Delete',true).then(ok=>{if(ok){del('templates',t.id);live('programs').forEach(p=>{if(p.days.includes(t.id)||(p.extra||[]).includes(t.id))put('programs',{...p,days:p.days.filter(x=>x!==t.id),extra:(p.extra||[]).filter(x=>x!==t.id)})});render()}})}])},
+ tplMenu:(b)=>{const t=S.templates[b.dataset.id];const p=progOf(t.id),ap=activeProg();const k=p?p.days.indexOf(t.id):-1;
+  const mv=d=>{const P=S.programs[p.id];const L=[...P.days];const j=k+d;if(j<0||j>=L.length)return;[L[k],L[j]]=[L[j],L[k]];put('programs',{...P,days:L});render()};
+  menu(t.name,[{label:'Start workout',icon:'play',run:()=>startFrom(t,t.pid)},{label:'View details',icon:'tpl',run:()=>tplView(t)},{label:'Edit',icon:'edit',run:()=>tplEditor(t)},
+  ...(p&&k>0?[{label:'Move earlier in the week',icon:'up',run:()=>mv(-1)}]:[]),...(p&&k>=0&&k<p.days.length-1?[{label:'Move later in the week',icon:'down',run:()=>mv(1)}]:[]),
+  ...(!p&&ap?[{label:`Add to “${ap.name}”`,icon:'plus',run:()=>{addToProg(t,ap);toast(`Added to your program as Day ${S.programs[ap.id].days.length}`);render()}}]:[]),
+  {label:'Duplicate as a new template',icon:'copy',run:()=>{put('templates',{...clone(t),id:nid(),pid:null,cond:undefined,name:t.name+' copy'});toast('Copy added to My templates');render()}},
+  ...(p?[{label:'Remove from program',icon:'x',run:()=>{const P=S.programs[p.id];put('programs',{...P,days:P.days.filter(x=>x!==t.id),extra:(P.extra||[]).filter(x=>x!==t.id)});put('templates',{...t,pid:null});toast('Removed from program. It\'s now in My templates.');render()}}]:[]),
+  {label:'Delete',icon:'trash',danger:true,run:()=>confirmBox(`Delete “${t.name}”?`,'Delete',true).then(ok=>{if(ok){del('templates',t.id);live('programs').forEach(p=>{if(p.days.includes(t.id)||(p.extra||[]).includes(t.id))put('programs',{...p,days:p.days.filter(x=>x!==t.id),extra:(p.extra||[]).filter(x=>x!==t.id)})});render()}})}])},
+ tplEdit:(b)=>{const t=S.templates[b.dataset.id];if(t)tplEditor(t)},
+ tplView:(b)=>{const t=S.templates[b.dataset.id];if(t&&!t.del)tplView(t)},
+ progAdd:()=>{const ap=activeProg();if(!ap)return;const inProg=new Set(live('programs').flatMap(p=>[...p.days,...(p.extra||[])]));const mine=live('templates').filter(t=>!inProg.has(t.id));
+  menu('Add a workout',[{label:'Create a new workout',icon:'plus',run:()=>tplEditor({id:nid(),name:'Day '+(ap.days.length+1),ex:[],pid:ap.id},{onSave:T=>{const P=S.programs[ap.id];if(!P.days.includes(T.id))put('programs',{...P,days:[...P.days,T.id]});toast('Added to your program')}})},
+   ...(mine.length?[{label:'From My templates',icon:'tpl',run:()=>menu('My templates',mine.map(t=>({label:t.name,run:()=>{addToProg(t,ap);toast(`“${t.name}” added to your program`);render()}})))}]:[]),
+   {label:'From ready-made workouts',icon:'spark',run:()=>menu('Ready-made workouts',STARTERS.filter(x=>stF==='all'||true).map(x=>({label:`${x.name} · ${STG[x.grp]}`,run:()=>{addToProg({name:x.name,ex:x.ex,loc:stLoc(x)},ap);toast(`“${x.name}” added to your program`);render()}})))}])},
  progMenu:(b)=>{const p=S.programs[b.dataset.id];menu(p.name,[...(ST().prog!==p.id?[{label:'Make this my active program',icon:'check',run:()=>{setSettings({prog:p.id});render()}}]:[]),{label:'Rename',icon:'edit',run:()=>{const d=sheet('Rename program',`<input class="in" id="pn" value="${esc(p.name)}">`,`<button class="btn pri" id="pns">Save</button>`);$('#pns',d).onclick=()=>{put('programs',{...p,name:$('#pn',d).value.trim()||p.name});closeSheet();render()}}},{label:'Delete program and its templates',icon:'trash',danger:true,run:()=>confirmBox(`Delete “${p.name}” and its ${p.days.length+(p.extra||[]).length} templates? Your workout history stays.`,'Delete',true).then(ok=>{if(ok){[...p.days,...(p.extra||[])].forEach(id=>del('templates',id));del('programs',p.id);if(ST().prog===p.id)setSettings({prog:null});render()}})}])},
  terAdd:()=>{const t=top_();const ed=t.el._tpl;ed.sync();picker({onPick:ids=>{ids.forEach(id=>{const x=exById(id);const w=newWEx(id);ed.T.ex.push({ex:id,n:w.sets.length,lo:w.lo,hi:w.hi,rest:w.rest})});ed.re()}})},
  terUp:(b)=>{const ed=top_().el._tpl;ed.sync();const k=+b.closest('.ter').dataset.k;if(k>0){[ed.T.ex[k-1],ed.T.ex[k]]=[ed.T.ex[k],ed.T.ex[k-1]];ed.re()}},
