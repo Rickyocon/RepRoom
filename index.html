@@ -211,7 +211,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.6 · Dec 14';
+const APPV='2.6.1 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -1236,7 +1236,7 @@ function wzSteps(){const st=ST(),w=st.where;return [
  {id:'done',t:`You're all set${st.name?', '+esc(st.name):''}!`,b:()=>`<div class="card"><div class="list" style="gap:8px">${[['Train',st.where==='gym'?'At a gym':st.where==='both'?'Home + gym':'At home'],['Experience',(EXP.find(e=>e[0]===st.exp)||[,'—'])[1]],['Goal',GOALS[st.goal]],['Style',PM()?`Program · ${st.days} day${st.days>1?'s':''} a week · ${st.len} min`:'My own templates'],['Exercises',st.bw==='hybrid'?'Equipment + bodyweight':'Equipment only'],['Units',st.unit==='kg'?'kg / km':'lb / miles'],['Default rest',restTxt(st.rest)],['RPE tracking',st.rpe!==false?'On':'Off']].map(([a,b])=>`<div class="row"><span class="sm mut sp">${a}</span><b class="sm">${esc(b)}</b></div>`).join('')}</div></div>
   <p class="sm mut">${PM()?"Tap below and we'll build your program. You can tweak every workout afterwards.":"Tap below and we'll make your first workout. Make more any time from the Workouts tab."}</p>`}
  ].filter(x=>!x.show||x.show())}
-function wizard(){WZ={i:0,goal:false,pm:false};const off=()=>Object.fromEntries(EQUIP.map(e=>[e[0],false]));setSettings({eq:off(),geq:off()});const d=sheet('Set up RepRoom','',`<button class="btn" id="wzback">Back</button><button class="btn pri" id="wznext">Next</button>`,{tall:true,onClose:()=>{if(WZ&&!WZ.done)wzSkip(true)}});
+function wizard(){WZ={i:0,goal:false,pm:false};if(!ST().onb){const off=()=>Object.fromEntries(EQUIP.map(e=>[e[0],false]));setSettings({eq:off(),geq:off()})}const d=sheet('Set up RepRoom','',`<button class="btn" id="wzback">Back</button><button class="btn pri" id="wznext">Next</button>`,{tall:true,onClose:()=>{if(WZ&&!WZ.done)wzSkip(true)}});
   d.addEventListener('change',e=>{const k=e.target.dataset.s;if(!k)return;const v=num(e.target.value);if(v!=null&&v>=0)setSettings({[k]:v})});d.classList.add('wz');d._set=true;d._body=()=>wzBody();d._wz=true;
   $('#wzback',d).onclick=()=>{wzSave(d);if(WZ.i>0){WZ.i--;wzRender(d)}};
   $('#wznext',d).onclick=()=>{const S_=wzSteps(),step=S_[WZ.i];wzSave(d);if(step.ok&&!step.ok()){toast(step.need||'Pick one to continue');return}if(WZ.i<S_.length-1){WZ.i++;wzRender(d)}else wzFinish()};
