@@ -73,6 +73,7 @@ textarea.in{padding:10px 12px;min-height:90px}
 .stat b{display:block;font-family:var(--hd);font-size:30px;line-height:1}
 .stat span{font-size:13px;color:var(--mut)}
 /* program days */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:0 0 14px}.wk>div{border-radius:12px;background:var(--card);border:1px solid var(--line);padding:8px 2px 9px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:default}.wk b{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:700}.wk span{font-size:10.5px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;padding:0 2px}.wk i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:var(--card2)}.wk .rest{background:transparent;border-style:dashed}.wk .rest span{color:var(--mut)}.wk .done i{background:var(--acc);color:var(--acc-ink)}.wk .plan i{background:var(--accs);color:var(--acc)}.wk .plan{cursor:pointer}.wk .miss span{color:var(--mut)}.wk .tdy{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.wk .tdy b{color:var(--acc)}
 .day{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .day .n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);font-family:var(--hd);font-size:20px}
 .day.next{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
@@ -212,7 +213,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.7.1 · Dec 14';
+const APPV='2.8 · Dec 14';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -742,6 +743,21 @@ const SPL={
  ppl:[['Push',['hpush','ipush','vpush','chest','side','tri','tri','side']],['Pull',['hpull','vpull','hpull2','rear','traps','bi','bi']],['Legs',['squat','hinge','lunge','quad','glute','ham','calf','core']]]
 };
 function autoSplit(d){return d<=3?'fb':d===4?'ul':d===5?'ulppl':'ppl'}
+/* Training days and rotation. Workouts run as a rotation, not a fixed week: Push A, Pull A, Legs A, Push B, Pull B, Legs B,
+   then repeat. A 4-day PPL week rolls into the next instead of hitting Push twice. Missed days don't skip a workout. */
+const WDN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const WD_DEF={1:[0],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5],7:[0,1,2,3,4,5,6]};
+const defWd=n=>WD_DEF[Math.max(1,Math.min(7,n||3))].slice();
+const todayWd=()=>(new Date().getDay()+6)%7;
+function maxRun(wd){if(wd.length>=7)return 7;let b=0;for(let s=0;s<7;s++){let r=0;while(r<7&&wd.includes((s+r)%7))r++;b=Math.max(b,r)}return b}
+const hasBackToBack=wd=>wd.length<7&&wd.some(i=>wd.includes((i+1)%7));
+function progWd(p){return p&&p.wd&&p.wd.length?p.wd:defWd(p?(p.per||p.days.length):3)}
+const wdTxt=wd=>wd.length===7?'Every day':[...wd].sort((a,b)=>a-b).map(i=>WDN[i]).join(' · ');
+function cycleDays(days,split,fixed){const sp=split==='auto'?autoSplit(days):split;
+  if(fixed||sp==='ulppl')return splitDays(days,split);
+  const L=SPL[sp]||SPL.fb,n=sp==='ppl'?6:L.length;
+  return Array.from({length:n},(_,i)=>{const d=L[i%L.length];return [d[0],d[1],Math.floor(i/L.length)]})}
+function freqTxt(o){const sp=o.split==='auto'?autoSplit(o.days):o.split,n=o.days;const f=sp==='ppl'?n/3:sp==='ul'?n/2:sp==='ulppl'?2:n;return Math.round(f*10)/10}
 function splitDays(days,split){
   const sp=split==='auto'?autoSplit(days):split;
   if(sp==='ulppl')return [[...SPL.ul[0],0],[...SPL.ul[1],0],[...SPL.ppl[0],1],[...SPL.ppl[1],1],[...SPL.ppl[2],1]].slice(0,days);
@@ -764,14 +780,15 @@ function scheme0(x,p,first,goal){
 }
 function genProgram(o){
   const cnt=Math.max(3,({30:4,45:5,60:6,75:7,90:8,120:10}[o.len]||6)-(ST().exp==='beginner'?1:0));
-  const nd=Math.min(o.days,splitDays(o.days,o.split).length),gd=Math.max(1,Math.min(nd-1,o.gd||1));
+  const fixed=o.loc==='mix',D=cycleDays(o.days,o.split,fixed),sp=o.split==='auto'?autoSplit(o.days):o.split;
+  const nd=Math.min(o.days,D.length),gd=Math.max(1,Math.min(nd-1,o.gd||1));
   const locOf=i=>o.loc==='gym'?'gym':o.loc==='mix'?(Math.floor((i+1)*gd/nd)>Math.floor(i*gd/nd)?'gym':'home'):'home';
-  const days=splitDays(o.days,o.split).map(([name,slots,v],di)=>{
+  const days=D.map(([name,slots,v],di)=>{
     const used=new Set(),ex=[];let first=true;const L=locOf(di);
     for(const p of slots){if(ex.length>=cnt)break;const x=pick(p,v,used,o.bw,L);if(!x)continue;used.add(x.id);const sc=scheme(x,p,first&&COMP.has(p),o.goal);if(COMP.has(p))first=false;ex.push({ex:x.id,n:sc.n,lo:sc.lo,hi:sc.hi,rest:sc.rest})}
     // dumbbell-friendly ordering: compounds first already; lean goal gets finisher
     if(o.goal==='lean'&&o.len>=45){const f=pick('power',di,used,o.bw,L);if(f)ex.push({ex:f.id,n:3,lo:10,hi:12,rest:45})}
-    return {name:(v?name+((o.split==='ppl'||(o.split==='auto'&&o.days>=6))?' '+'ABCD'[v]:' '+['','II','III','IV'][v]):name)+(o.loc==='mix'?(L==='gym'?' · Gym':' · Home'):''),ex,loc:L};
+    return {name:(sp==='ppl'&&(D.length>3||v)?name+' '+'ABCD'[v]:v&&sp!=='ulppl'?name+' '+['','II','III','IV'][v]:name)+(o.loc==='mix'?(L==='gym'?' · Gym':' · Home'):''),ex,loc:L};
   });
   const extra=[];const XL=o.loc==='gym'?'gym':'home';const eq=o.loc==='mix'?myEq():eqFor(XL);const H=o.bw==='hybrid';
   const E=(ex,n,lo,hi,rest)=>({ex,n,lo,hi,rest});
@@ -792,7 +809,7 @@ function genProgram(o){
   const nC=Math.min(o.cond||0,pool.length);
   for(let k=0;k<nC;k++){const x=pool[k];x.cond=1;x.loc=o.loc==='mix'?((/Boxing/.test(x.name)&&ST().eq.bag)||(/Treadmill|Easy Run/.test(x.name)&&ST().eq.tm)||(/Circuit|Complex/.test(x.name)&&ST().eq.db)?'home':'gym'):XL;extra.push(x)}
   if(o.bwday)extra.push({loc:'home',name:'Bodyweight Day',ex:[{ex:'bw_squat',n:3,lo:15,hi:25,rest:45},{ex:'pushup',n:3,lo:8,hi:20,rest:60},{ex:'bw_lunge',n:3,lo:10,hi:15,rest:45},{ex:'pike_pu',n:3,lo:6,hi:12,rest:60},{ex:'glute_bridge',n:3,lo:12,hi:15,rest:45},{ex:'jump_sq',n:3,lo:10,hi:15,rest:45},{ex:'dead_bug',n:3,lo:10,hi:12,rest:30},{ex:'plank',n:2,lo:30,hi:60,rest:30}]});
-  return {days,extra,condPool:pool.length,condN:o.cond||0};
+  return {days,extra,condPool:pool.length,condN:o.cond||0,rot:!fixed};
 }
 const SCHED={1:'Any day',7:'Every day',2:'Mon · Thu',3:'Mon · Wed · Fri',4:'Mon · Tue · Thu · Fri',5:'Mon · Tue · Wed · Fri · Sat',6:'Mon – Sat'};
 const GOALS={muscle:'Build muscle',strength:'Get stronger',lean:'Lean & conditioned'};
@@ -1228,7 +1245,7 @@ function wzSteps(){const st=ST(),w=st.where;return [
  {id:'exp',t:'How much experience do you have?',b:()=>`<div class="wh">${EXP.map(([k,l,dd])=>`<button class="whc" data-a="wz" data-k="exp" data-v="${k}" aria-pressed="${st.exp===k}"><b>${l}</b><span>${dd}</span></button>`).join('')}</div><p class="xs mut">Beginners get fewer exercises per session and a little more rest.</p>`,ok:()=>!!ST().exp},
  {id:'goal',t:"What's your main goal?",b:()=>`<div class="wh">${[['muscle','Build muscle','Get bigger and more defined'],['strength','Get stronger','Lift heavier, lower reps'],['lean','Lean & conditioned','Burn fat, build stamina']].map(([k,l,dd])=>`<button class="whc" data-a="wz" data-k="goal" data-v="${k}" aria-pressed="${st.goal===k&&WZ.goal}"><b>${l}</b><span>${dd}</span></button>`).join('')}</div>`,ok:()=>WZ.goal},
  {id:'pm',t:'How do you like to train?',b:()=>`<div class="wh"><button class="whc" data-a="wz" data-k="pmode" data-v="on" aria-pressed="${WZ.pm&&PM()}"><b>Follow a program</b><span>RepRoom builds a weekly plan and tells you what's next.</span></button><button class="whc" data-a="wz" data-k="pmode" data-v="off" aria-pressed="${WZ.pm&&!PM()}"><b>My own templates</b><span>No program. Make or generate workouts and go at your own pace.</span></button></div>`,ok:()=>WZ.pm},
- {id:'days',show:()=>PM(),t:'How often can you train?',b:()=>`<div class="field" style="margin-top:0"><span>Days per week</span><div class="chips">${[1,2,3,4,5,6,7].map(n=>`<button class="chip" data-a="wz" data-k="days" data-v="${n}" aria-pressed="${st.days===n}">${n}</button>`).join('')}</div></div><div class="field"><span>Time per session</span><div class="chips">${[[30,'30 min'],[45,'45'],[60,'60'],[75,'75'],[90,'90'],[120,'120']].map(([n,l])=>`<button class="chip" data-a="wz" data-k="len" data-v="${n}" aria-pressed="${st.len===n}">${l}</button>`).join('')}</div></div>`},
+ {id:'days',show:()=>PM(),t:'How often can you train?',b:()=>`<div class="field" style="margin-top:0"><span>Days per week</span><div class="chips">${[1,2,3,4,5,6,7].map(n=>`<button class="chip" data-a="wz" data-k="days" data-v="${n}" aria-pressed="${st.days===n}">${n}</button>`).join('')}</div></div><div class="field"><span>Which days?</span><div class="chips wdc">${WDN.map((n,i)=>`<button class="chip" data-a="wz" data-k="wd" data-v="${i}" aria-pressed="${(st.wd&&st.wd.length===st.days?st.wd:defWd(st.days)).includes(i)}">${n}</button>`).join('')}</div><span class="xs mut" style="font-weight:400">${wdNote({wd:st.wd&&st.wd.length===st.days?st.wd:defWd(st.days),split:'auto',days:st.days})}</span></div><div class="field"><span>Time per session</span><div class="chips">${[[30,'30 min'],[45,'45'],[60,'60'],[75,'75'],[90,'90'],[120,'120']].map(([n,l])=>`<button class="chip" data-a="wz" data-k="len" data-v="${n}" aria-pressed="${st.len===n}">${l}</button>`).join('')}</div></div>`},
  {id:'home',show:()=>ST().where!=='gym',t:w==='both'?'What do you have at home?':'What equipment do you have?',b:()=>`<p class="sm mut" style="margin-top:0">Only pick what you actually own. Every workout is built from this and nothing else.</p><div class="chips" style="margin-bottom:6px">${HOME_PRESETS.map(([l],k)=>`<button class="chip" data-a="wzPreset" data-v="${k}">${l}</button>`).join('')}</div>${eqPicker(EQUIP.filter(e=>ST().eq[e[0]]).map(e=>e[0]),'eq')}${gearList('home')}`},
  {id:'gym',show:()=>ST().where!=='home',t:"What does your gym have?",b:()=>`<p class="sm mut" style="margin-top:0">Tap everything your gym has, or start with a full gym and untick what's missing.</p><div class="chips" style="margin-bottom:6px"><button class="chip" data-a="wzGym" data-v="full">Full commercial gym</button><button class="chip" data-a="wzGym" data-v="none">Clear all</button></div>${eqPicker(EQUIP.filter(e=>ST().geq[e[0]]).map(e=>e[0]),'geq')}${gearList('gym')}`,ok:()=>Object.values(ST().geq).some(Boolean),need:"Pick at least one piece of gym equipment"},
  {id:'style',t:'Bodyweight exercises too?',b:()=>`<div class="wh"><button class="whc" data-a="wz" data-k="bw" data-v="strict" aria-pressed="${st.bw!=='hybrid'}"><b>Equipment only</b><span>Every exercise uses equipment. No push-ups or planks.</span></button><button class="whc" data-a="wz" data-k="bw" data-v="hybrid" aria-pressed="${st.bw==='hybrid'}"><b>Equipment + bodyweight</b><span>Mix in push-ups, planks, lunges and more.</span></button></div>${w!=='gym'&&!Object.values(st.eq).some(Boolean)?'<p class="sm" style="color:var(--acc)">You didn\'t pick any equipment, so bodyweight moves are the way to go.</p>':''}`},
@@ -1267,13 +1284,24 @@ function render(){refreshEquip();applyTheme();renderTabs();const m=$('#main');m.
 const DBART=`<svg class="art" viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="gp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a4049"/><stop offset="1" stop-color="#1f2329"/></linearGradient><linearGradient id="gh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c9ced6"/><stop offset=".5" stop-color="#8b9099"/><stop offset="1" stop-color="#5d626a"/></linearGradient></defs><g transform="rotate(-14 160 100)"><rect x="96" y="90" width="128" height="20" rx="6" fill="url(#gh)"/><g fill="url(#gp)" stroke="#0d0f12" stroke-width="2">${[30,52,74].map((x,k)=>`<rect x="${x}" y="${40+k*0}" width="20" height="${120}" rx="7"/>`).join('')}${[226,248,270].map(x=>`<rect x="${x}" y="40" width="20" height="120" rx="7"/>`).join('')}</g><rect x="30" y="60" width="64" height="6" rx="3" style="fill:var(--acc)"/><rect x="226" y="60" width="64" height="6" rx="3" style="fill:var(--acc)"/><rect x="18" y="86" width="12" height="28" rx="4" fill="url(#gh)"/><rect x="290" y="86" width="12" height="28" rx="4" fill="url(#gh)"/></g></svg>`;
 const PM=()=>ST().pmode!==false;
 function activeProg(){if(!PM())return null;const p=ST().prog&&S.programs[ST().prog];return p&&!p.del?p:null}
+function dayStart(i){const w=new Date(weekStart());return new Date(w.getFullYear(),w.getMonth(),w.getDate()+i).getTime()}
+function weekPlan(p,nx){const wd=progWd(p),ws=doneW(),td=todayWd();let k=Math.max(0,p.days.indexOf(nx));
+  return WDN.map((n,i)=>{const a=dayStart(i),b=dayStart(i+1),dn=ws.filter(w=>w.start>=a&&w.start<b);
+    if(dn.length)return {i,n,st:'done',t:dn.map(w=>w.name).join(', ')};
+    if(i<td)return {i,n,st:wd.includes(i)?'miss':'rest',t:wd.includes(i)?'Missed':'Rest'};
+    if(!wd.includes(i))return {i,n,st:'rest',t:'Rest'};
+    const tid=p.days[k%p.days.length];k++;const t=S.templates[tid];return {i,n,st:'plan',tid,t:t&&!t.del?t.name.replace(/ · (Gym|Home)$/,''):''}})}
+function nextTrainDay(p){const wd=progWd(p),td=todayWd(),ws=doneW(),doneToday=ws.some(w=>w.start>=dayStart(td));for(let k=doneToday?1:0;k<8;k++){const i=(td+k)%7;if(wd.includes(i))return k===0?'today':k===1?'tomorrow':WDN[i]}return ''}
 function nextUp(p){if(!p)return null;const ws=doneW().filter(w=>w.pid===p.id&&p.days.includes(w.tid));if(!ws.length)return p.days[0];const i=p.days.indexOf(ws[0].tid);return p.days[(i+1)%p.days.length]}
 function vHome(){
   const p=activeProg();const nx=nextUp(p);const nt=nx&&S.templates[nx]&&!S.templates[nx].del?S.templates[nx]:null;
   const ws=doneW();const wk=weekStart();const thisWk=ws.filter(w=>w.start>=wk);
   let streak=0;for(let k=0;k<104;k++){const s=wk-k*7*864e5,e=s+7*864e5;if(ws.some(w=>w.start>=s&&w.start<e))streak++;else if(k>0)break}
   const hi=ST().name?`Hi ${esc(ST().name)} · `:'';
-  const hero=nt?`<div class="kick">${hi}Next up${p?' · '+esc(p.name):''}</div><h1>${esc(nt.name)}</h1><p class="meta">${nt.ex.length} exercises · ~${Math.round(nt.ex.reduce((a,e)=>a+(e.n||3)*((e.rest||90)+40),0)/60)} min<br>${esc(nt.ex.slice(0,3).map(e=>exById(e.ex).name).join(', '))}${nt.ex.length>3?'…':''}</p><div class="row"><button class="btn pri" data-a="startTpl" data-id="${nt.id}">${I('play',18)} Start workout</button><button class="btn" style="background:var(--band2);border-color:transparent;color:#fff" data-a="startEmpty">Empty</button></div>`
+  const tdW=todayWd(),restDay=p&&nt&&!progWd(p).includes(tdW)&&!ws.some(w=>w.start>=dayStart(tdW)),nDay=p?nextTrainDay(p):'';
+  const condT=p&&(p.extra||[]).map(id=>S.templates[id]).find(t=>t&&!t.del&&t.cond);
+  const hero=restDay?`<div class="kick">${hi}Rest day</div><h1>Recover today</h1><p class="meta">Next up: <b>${esc(nt.name)}</b> ${nDay==='tomorrow'?'tomorrow':'on '+nDay}. Rest is when muscle rebuilds, so a walk or some stretching is plenty. Feel like training? Go for it; the rotation just moves along.</p><div class="row"><button class="btn pri" data-a="startTpl" data-id="${nt.id}">${I('play',18)} Train anyway</button>${condT?`<button class="btn" style="background:var(--band2);border-color:transparent;color:#fff" data-a="startTpl" data-id="${condT.id}">Light cardio</button>`:''}</div>`
+  :nt?`<div class="kick">${hi}Next up${nDay&&nDay!=='today'?' · '+nDay:nDay==='today'?' · Today':''}${p?' · '+esc(p.name):''}</div><h1>${esc(nt.name)}</h1><p class="meta">${nt.ex.length} exercises · ~${Math.round(nt.ex.reduce((a,e)=>a+(e.n||3)*((e.rest||90)+40),0)/60)} min<br>${esc(nt.ex.slice(0,3).map(e=>exById(e.ex).name).join(', '))}${nt.ex.length>3?'…':''}</p><div class="row"><button class="btn pri" data-a="startTpl" data-id="${nt.id}">${I('play',18)} Start workout</button><button class="btn" style="background:var(--band2);border-color:transparent;color:#fff" data-a="startEmpty">Empty</button></div>`
   :!PM()?`<div class="kick">${hi}${ST().where==='gym'?'Your gym':ST().where==='both'?'Home + gym':'Your home gym'}</div><h1>Ready to train?</h1><p class="meta">Start one of your templates or a fresh workout, and go at your own pace.</p><div class="row"><button class="btn pri" data-a="goWorkouts">${I('play',18)} Start workout</button><button class="btn" style="background:var(--band2);border-color:transparent;color:#fff" data-a="newTpl">${I('plus',18)} New template</button></div>`
   :(()=>{const w=ST().where;return `<div class="kick">${hi}${w==='gym'?'Your gym':w==='both'?'Home + gym':'Your home gym'}</div><h1>Let's build your program</h1><p class="meta">${w==='gym'?'Tell me your goal and how often you train. I\'ll build a gym program with splits and templates you can start in one tap.':w==='both'?'Tell me your goal and which days you hit the gym. I\'ll build a program that uses the gym on gym days and your own gear at home.':'Tell me your equipment and goal. I\'ll build splits and templates you can start in one tap.'}</p><div class="row"><button class="btn pri" data-a="gen">${I('spark',18)} Build my program</button><button class="btn" style="background:var(--band2);border-color:transparent;color:#fff" data-a="goWorkouts">Start workout</button></div>`})();
   const days=p?p.days.map((tid,k)=>{const t=S.templates[tid];if(!t||t.del)return'';const last=ws.find(w=>w.tid===tid);return `<div class="day${tid===nx?' next':''}" data-a="tplView" data-id="${tid}" role="button" tabindex="0" style="cursor:pointer"><span class="n">${k+1}</span><div class="sp"><b>${esc(t.name)}</b><div class="xs mut">${last?'Last: '+dayName(last.start):'Not done yet'}</div></div><button class="btn sm" data-a="startTpl" data-id="${tid}">Start</button></div>`}).join(''):'';
@@ -1281,8 +1309,10 @@ function vHome(){
   const condDone=p&&p.condN?thisWk.filter(w=>p.extra.includes(w.tid)&&S.templates[w.tid]&&S.templates[w.tid].cond).length:0;
   const condHead=p&&p.condN?`<p class="sm" style="margin:14px 0 6px"><b>Conditioning</b> <span class="mut">· ${condDone} of ${p.condN} this week</span></p>`:'';
   return `<section class="hero"><div class="wrap"><div class="row"><b class="brand">Rep<span>Room</span></b><button id="sync" class="sync${sync==='on'?' on':sync==='wait'?' wait':!S.acct&&CFG?' so':''}" data-a="${S.acct?'account':'acctHome'}"><i></i> ${syncLabel()}</button><span class="sp"></span><button class="ib" data-a="settings" aria-label="Settings">${I('gear')}</button></div>${hero}</div>${DBART}</section>
-  <div class="wrap"><div class="stats"><div class="stat"><b>${thisWk.length}${p?'<span style="font-size:18px;color:var(--mut)">/'+p.days.length+'</span>':''}</b><span>This week</span></div><div class="stat"><b>${streak}</b><span>Week streak</span></div><div class="stat"><b>${fmtVol(thisWk.reduce((a,w)=>a+vol(w),0))}</b><span>${ST().unit} lifted this week</span></div></div>
-  ${p?`<div class="sec"><h2>${esc(p.name)}</h2><button class="btn sm" data-a="progMenu" data-id="${p.id}">${I('dots',18)}</button></div><p class="sm mut" style="margin:-6px 0 12px">${esc(GOALS[p.goal]||'')} · ${p.days.length} days a week · suggested ${esc(SCHED[p.days.length]||'')}</p><div class="list">${days}</div>${condHead}${extra?`<div class="list"${condHead?'':' style="margin-top:10px"'}>${extra}</div>`:''}`:''}
+  <div class="wrap"><div class="stats"><div class="stat"><b>${thisWk.length}${p?'<span style="font-size:18px;color:var(--mut)">/'+(p.per||p.days.length)+'</span>':''}</b><span>This week</span></div><div class="stat"><b>${streak}</b><span>Week streak</span></div><div class="stat"><b>${fmtVol(thisWk.reduce((a,w)=>a+vol(w),0))}</b><span>${ST().unit} lifted this week</span></div></div>
+  ${p?`<div class="sec"><h2>${esc(p.name)}</h2><button class="btn sm" data-a="progMenu" data-id="${p.id}">${I('dots',18)}</button></div><p class="sm mut" style="margin:-6px 0 12px">${esc(GOALS[p.goal]||'')} · ${p.per||p.days.length} days a week · ${esc(wdTxt(progWd(p)))} <button data-a="progDays" data-id="${p.id}" style="color:var(--blue);font-weight:600">Change days</button></p>
+  <div class="wk">${weekPlan(p,nx).map(c=>`<div class="${c.st}${c.i===tdW?' tdy':''}"${c.tid?` data-a="tplView" data-id="${c.tid}" role="button" tabindex="0"`:''}><b>${c.n}</b><i>${c.st==='done'?'✓':c.st==='plan'?'•':c.st==='miss'?'–':''}</i><span>${esc(c.t)}</span></div>`).join('')}</div>
+  <p class="sm" style="margin:4px 0 8px"><b>Rotation</b> <span class="mut">· ${p.days.length>(p.per||p.days.length)?'workouts run in order across your training days, then repeat':'in order, then repeat'}. Miss a day and the next one waits for you.</span></p><div class="list">${days}</div>${condHead}${extra?`<div class="list"${condHead?'':' style="margin-top:10px"'}>${extra}</div>`:''}`:''}
   ${!PM()?(()=>{const lastUse=id=>{const w=ws.find(w=>w.tid===id);return w?w.start:0};const T=live('templates').sort((a,b)=>(lastUse(b.id)||b.u||0)-(lastUse(a.id)||a.u||0)).slice(0,5);
     return `<div class="sec"><h2>Your templates</h2><a href="#workouts" class="btn sm ghost">All</a></div>${T.length?`<div class="list">${T.map(t=>{const l=lastUse(t.id);return `<div class="day" data-a="tplView" data-id="${t.id}" role="button" tabindex="0" style="cursor:pointer"><span class="n">${I('tpl',18)}</span><div class="sp"><b>${esc(t.name)}</b><div class="xs mut">${l?'Last: '+dayName(l):t.ex.length+' exercises · not done yet'}</div></div><button class="btn sm" data-a="startTpl" data-id="${t.id}">Start</button></div>`}).join('')}</div>`:`<div class="card"><p class="sm" style="margin:0 0 10px">No templates yet. Generate one from your equipment or build your own.</p><div class="row"><button class="btn pri sm" data-a="tplGen">${I('spark',16)} Generate</button><button class="btn sm" data-a="tplNew">${I('plus',16)} From scratch</button></div></div>`}`})():''}
   ${ws.length?`<div class="sec"><h2>Recent</h2><a href="#history" class="btn sm ghost">All history</a></div><div class="list">${ws.slice(0,3).map(wCard).join('')}</div>`:''}
@@ -1419,8 +1449,16 @@ function tplEditor(t,opts={}){
 }
 
 /* generator */
+function wdNote(o){const n=o.wd.length,r=maxRun(o.wd),sp=o.split==='auto'?autoSplit(o.days):o.split;
+  let t=n>=7?'No rest days. Plan at least one easy day a week; muscle rebuilds while you rest.':`${7-n} rest day${7-n>1?'s':''} a week.`;
+  if(n<7&&r>3)t+=` That's ${r} days in a row; most people recover better with a rest day after 3.`;
+  else if(sp==='fb'&&hasBackToBack(o.wd))t+=' Full-body workouts work best with a rest day between them.';
+  return t}
+function splitNote(o,pr){const sp=o.split==='auto'?autoSplit(o.days):o.split,f=freqTxt(o);
+  const seq=pr.rot&&pr.days.length>1?' Order: '+pr.days.map(d=>d.name.replace(/ · (Gym|Home)$/,'')).join(' → ')+', then repeat.':'';
+  return `Each muscle gets trained about ${f}× a week.${f<2&&o.days<=4&&sp!=="fb"&&!(o.days===4&&sp==="ul")?` ${o.days===4?"Upper / Lower":"Full body"} would hit everything twice a week, which research suggests grows muscle a bit better.`:''}${seq}`}
 function generator(){
-  const st=ST();const o={goal:st.goal,days:st.days,split:st.split,len:st.len,cond:st.cond,bw:st.bw||'strict',bwday:st.bwday||0,loc:st.where==='gym'?'gym':st.where==='both'?(st.gloc||'mix'):'home',gd:st.gd||2};
+  const st=ST();const o={goal:st.goal,days:st.days,wd:st.wd&&st.wd.length===st.days?[...st.wd]:defWd(st.days),split:st.split,len:st.len,cond:st.cond,bw:st.bw||'strict',bwday:st.bwday||0,loc:st.where==='gym'?'gym':st.where==='both'?(st.gloc||'mix'):'home',gd:st.gd||2};
   const chips=(k,opts)=>`<div class="chips">${opts.map(([v,l])=>`<button class="chip" data-g="${k}" data-v="${v}" aria-pressed="${String(o[k])===String(v)}">${l}</button>`).join('')}</div>`;
   const body=()=>{const pr=genProgram(o);const eqL=l=>EQUIP.filter(([k])=>eqFor(l)[k]).map(e=>e[1].split(' (')[0].toLowerCase());const gl=BASE_EQ.filter(([k])=>eqFor('gym')[k]);
   return `${st.where==='both'?`<div class="field" style="margin-top:0"><span>Where will you train?</span>${chips('loc',[['mix','Mix of both'],['gym','Gym only'],['home','Home only']])}</div>${o.loc==='mix'?`<div class="field"><span>Gym days per week</span>${chips('gd',Array.from({length:Math.max(1,o.days-1)},(_,i)=>[i+1,String(i+1)]))}<span class="xs mut" style="font-weight:400">The other ${Math.max(1,o.days-Math.min(o.gd,o.days-1))} day${o.days-Math.min(o.gd,o.days-1)>1?'s':''} use your home equipment. Each day is labeled Gym or Home.</span></div>`:''}`:''}
@@ -1428,13 +1466,14 @@ function generator(){
   <div class="field"><span>Exercise style</span>${chips('bw',[['strict','Equipment only'],['hybrid','Equipment + bodyweight']])}<span class="xs mut" style="font-weight:400">${o.bw==='strict'?`Every exercise uses ${o.loc==='gym'?'gym':o.loc==='mix'?'gym or home':'your'} equipment.`+' No push-ups, planks or other bodyweight moves.':'Mixes in bodyweight moves like push-ups, planks and burpees alongside your equipment.'}</span></div>
   <div class="field"><span>Goal</span>${chips('goal',Object.entries(GOALS))}</div>
   <div class="field"><span>Days per week</span>${chips('days',[1,2,3,4,5,6,7].map(n=>[n,String(n)]))}</div>
-  <div class="field"><span>Split</span>${chips('split',[['auto','Recommended'],['fb','Full body'],['ul','Upper / Lower'],['ppl','Push / Pull / Legs']])}</div>
+  <div class="field"><span>Which days?</span><div class="chips wdc">${WDN.map((n,i)=>`<button class="chip" data-g="wd" data-v="${i}" aria-pressed="${o.wd.includes(i)}">${n}</button>`).join('')}</div><span class="xs mut" style="font-weight:400">${wdNote(o)}</span></div>
+  <div class="field"><span>Split</span>${chips('split',[['auto','Recommended'],['fb','Full body'],['ul','Upper / Lower'],['ppl','Push / Pull / Legs']])}<span class="xs mut" style="font-weight:400">${splitNote(o,pr)}</span></div>
   <div class="field"><span>Session length</span>${chips('len',[[30,'30 min'],[45,'45'],[60,'60'],[75,'75'],[90,'90'],[120,'120']])}</div>
   <div class="field"><span>Conditioning sessions per week</span>${chips('cond',[0,1,2,3,4,5,6,7].map(n=>[n,n?String(n):'None']))}<span class="xs mut" style="font-weight:400">${o.cond?`${o.cond} cardio or boxing session${o.cond>1?'s':''} a week, on rest days or after lifting.${pr.condPool<o.cond?` You'll get ${pr.condPool} different workout${pr.condPool>1?'s':''} to rotate through.`:''}`:'No extra cardio. Add some any time.'}${pr.condPool?'':' Add a treadmill, bag, bike or dumbbells to get conditioning workouts.'}</span></div>
   <div class="field"><span>Optional bodyweight-only workout</span>${chips('bwday',[[0,'No'],[1,'Add one']])}<span class="xs mut" style="font-weight:400">A no-equipment session for travel or busy days. It sits beside your program; it never replaces it.</span></div>
   ${activeProg()?`<label class="row card" style="margin-top:14px"><input type="checkbox" id="grep" checked style="width:22px;height:22px"><span class="sp sm">Replace my current program “${esc(activeProg().name)}”. Your workout history stays.</span></label>`:''}
-  <div class="sec" style="margin-top:22px"><h2>Preview</h2><span class="sm mut">${esc(SCHED[o.days]||'')}</span></div>
-  ${[...pr.days,...pr.extra].map((d,k)=>`<div class="card" style="margin-bottom:10px"><div class="row"><h3 class="sp">${esc(d.name)}</h3><span class="tag">${k<pr.days.length?'Day '+(k+1):d.cond?'Conditioning':'Add-on'}${o.loc==='mix'?' · '+(d.loc==='gym'?'Gym':'Home'):''}</span></div><ul style="margin:8px 0 0;padding-left:18px;font-size:14px">${d.ex.map(e=>{const x=exById(e.ex);return `<li>${esc(x.name)} <span class="mut">${x.type==='x'||x.type==='c'?'':e.n+' × '}${esc(targetTxt({...e,sets:{length:e.n}},x))}</span></li>`}).join('')}</ul></div>`).join('')}
+  <div class="sec" style="margin-top:22px"><h2>Preview</h2><span class="sm mut">${esc(wdTxt(o.wd))}</span></div>${pr.rot&&pr.days.length!==o.days?`<p class="xs mut" style="margin:-6px 0 10px">These ${pr.days.length} workouts rotate in order across your ${o.days} training days a week.</p>`:''}
+  ${[...pr.days,...pr.extra].map((d,k)=>`<div class="card" style="margin-bottom:10px"><div class="row"><h3 class="sp">${esc(d.name)}</h3><span class="tag">${k<pr.days.length?(pr.rot&&pr.days.length!==o.days?'#'+(k+1):'Day '+(k+1)):d.cond?'Conditioning':'Add-on'}${o.loc==='mix'?' · '+(d.loc==='gym'?'Gym':'Home'):''}</span></div><ul style="margin:8px 0 0;padding-left:18px;font-size:14px">${d.ex.map(e=>{const x=exById(e.ex);return `<li>${esc(x.name)} <span class="mut">${x.type==='x'||x.type==='c'?'':e.n+' × '}${esc(targetTxt({...e,sets:{length:e.n}},x))}</span></li>`}).join('')}</ul></div>`).join('')}
   <p class="xs mut">Rep ranges follow double progression: when every set hits the top of the range, the app tells you to go up one dumbbell step next time.</p>`};
   const d=sheet('Build a program',body(),`<button class="btn" data-a="closeSheet">Cancel</button><button class="btn pri" id="ggo">Save program</button>`,{tall:true});
   d._gen={o,re:()=>{const sb=$('.sb',d),y=sb.scrollTop;sb.innerHTML=body();sb.scrollTop=y}};
@@ -1448,8 +1487,8 @@ function saveProgram(o,replace){const st=ST();
     pr.days.forEach(dd=>{const id=nid();dayIds.push(id);put('templates',{id,name:dd.name,pid,ex:dd.ex,loc:dd.loc})});
     pr.extra.forEach(dd=>{const id=nid();exIds.push(id);put('templates',{id,name:dd.name,pid,ex:dd.ex,loc:dd.loc,...(dd.cond?{cond:1}:{})})});
     const name=`${GOALS[o.goal]} · ${o.days}-day`+(o.loc==='gym'?' · gym':o.loc==='mix'?' · gym + home':'')+(o.bw==='hybrid'?' · + bodyweight':'');
-    put('programs',{id:pid,name,goal:o.goal,days:dayIds,extra:exIds,condN:pr.condN&&pr.condPool?pr.condN:0,created:Date.now()});
-    setSettings({goal:o.goal,days:o.days,split:o.split,len:o.len,cond:o.cond,bw:o.bw,bwday:o.bwday,prog:pid,onb:true,gd:o.gd,...(st.where==='both'?{gloc:o.loc}:{})});
+    const wd=o.wd&&o.wd.length?[...o.wd].sort((a,b)=>a-b):defWd(o.days);put('programs',{id:pid,name,goal:o.goal,per:wd.length,wd,days:dayIds,extra:exIds,condN:pr.condN&&pr.condPool?pr.condN:0,created:Date.now()});
+    setSettings({goal:o.goal,days:o.days,wd:o.wd&&o.wd.length?o.wd:defWd(o.days),split:o.split,len:o.len,cond:o.cond,bw:o.bw,bwday:o.bwday,prog:pid,onb:true,gd:o.gd,...(st.where==='both'?{gloc:o.loc}:{})});
     return pid}
 
 /* settings / onboarding */
@@ -1619,7 +1658,13 @@ const A={
  wSignUp:()=>{closeSheet();pendOnb=true;accountSheet('up')},
  wSignIn:()=>{closeSheet();pendOnb=true;accountSheet('in')},
  wLocal:()=>{closeSheet();wizard()},
- wz:(b)=>{const k=b.dataset.k,v=b.dataset.v;const p={};if(k==='pmode'){p.pmode=v==='on';WZ.pm=true}else if(k==='goal'){p.goal=v;WZ.goal=true}else p[k]=isNaN(+v)?v:+v;
+ progDays:(b)=>{const p=S.programs[b.dataset.id];if(!p)return;const o={wd:[...progWd(p)],split:'auto',days:0};
+   const body=()=>{o.days=o.wd.length;return `<p class="sm mut" style="margin-top:0">Pick the days you plan to train. Your workouts keep their order; they just land on these days.</p><div class="chips wdc">${WDN.map((n,i)=>`<button class="chip" data-a="pdTog" data-v="${i}" aria-pressed="${o.wd.includes(i)}">${n}</button>`).join('')}</div><p class="xs mut">${o.wd.length} day${o.wd.length>1?'s':''} a week. ${wdNote(o)}</p>`};
+   const d=sheet('Training days',body(),`<button class="btn" data-a="closeSheet">Cancel</button><button class="btn pri" id="pdok">Save</button>`);d._pd=o;d._set=true;d._body=body;
+   $('#pdok',d).onclick=()=>{put('programs',{...S.programs[p.id],wd:o.wd,per:o.wd.length});setSettings({wd:o.wd,days:o.wd.length});closeSheet();render();toast('Training days updated')}},
+ pdTog:(b)=>{const o=top_()?.el._pd;if(!o)return;const i=+b.dataset.v;if(o.wd.includes(i)){if(o.wd.length>1)o.wd.splice(o.wd.indexOf(i),1)}else o.wd.push(i);o.wd.sort((a,b)=>a-b);reSet()},
+ wz:(b)=>{const k=b.dataset.k,v=b.dataset.v;const p={};if(k==='pmode'){p.pmode=v==='on';WZ.pm=true}else if(k==='goal'){p.goal=v;WZ.goal=true}else if(k==='wd'){const W=[...(ST().wd&&ST().wd.length===ST().days?ST().wd:defWd(ST().days))],i=+v;if(W.includes(i)){if(W.length>1)W.splice(W.indexOf(i),1)}else W.push(i);W.sort((a,b)=>a-b);p.wd=W;p.days=W.length}else p[k]=isNaN(+v)?v:+v;
+   if(k==='days')p.wd=defWd(+v);
    if(k==='unit'&&!doneW().length)Object.assign(p,v==='kg'?{dmin:2,dmax:24,dstep:2}:{dmin:5,dmax:52.5,dstep:2.5});setSettings(p);reSet()},
  wzGym:(b)=>{const on=b.dataset.v==='full';setSettings({geq:Object.fromEntries(EQUIP.map(e=>[e[0],on&&(DEF.geq[e[0]]||false)]))});reSet()},
  wzPreset:(b)=>{const pr=HOME_PRESETS[+b.dataset.v][1];const eq={};Object.keys(ST().eq).forEach(k=>{if(String(k).startsWith('g_'))eq[k]=ST().eq[k]});setSettings({eq:{...eq,...pr},...(Object.keys(pr).length?{}:{bw:'hybrid'})});reSet()},
@@ -1724,7 +1769,7 @@ function showText(t){sheet('Your backup',`<p class="sm mut" style="margin-top:0"
 function reSet(){for(const x of stack)if(x.el._set&&x.el._body){const sb=$('.sb',x.el),y=sb.scrollTop;sb.innerHTML=x.el._body();sb.scrollTop=y}}
 function refreshGen(){for(const s of stack){if(s.el._gen)s.el._gen.re()}}
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-g]');if(g){const G=g.closest('.sheet')?._gen;if(G){const v=g.dataset.v;G.o[g.dataset.g]=isNaN(+v)?v:+v;G.re()}return}
+  const g=e.target.closest('[data-g]');if(g){const G=g.closest('.sheet')?._gen;if(G){const v=g.dataset.v,k=g.dataset.g;if(k==='wd'&&G.o.wd){const i=+v,W=G.o.wd;if(W.includes(i)){if(W.length>1)W.splice(W.indexOf(i),1)}else W.push(i);W.sort((a,b)=>a-b);G.o.days=W.length}else{G.o[k]=isNaN(+v)?v:+v;if(k==='days'&&G.o.wd)G.o.wd=defWd(+v)}G.re()}return}
   const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b)}
 });
 document.addEventListener('input',e=>{
@@ -1760,7 +1805,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rEnd)tick
 /* ---------- updates ---------- */
 // Home Screen apps on iPhone often resume instead of reloading, so check for a newer version
 // whenever the app comes back to the front, and offer a one-tap refresh.
-const WHATSNEW=['Updates now arrive in the app. When a new version is ready you\'ll see a banner: tap Update and you\'re done.','Replaying setup keeps the equipment you already picked.','Setup no longer makes workouts for you. You start with a clean slate.','Setup has a Workout preferences step: units, rest time, RPE and more.'];
+const WHATSNEW=['Programs now rotate. A 4-day Push/Pull/Legs runs Push A → Pull A → Legs A → Push B → Pull B → Legs B, so no muscle group gets hit twice while another waits. Rebuild your program to get it.','Pick which days you train. Home shows your week, including rest days.','On rest days, Home tells you to recover and when your next workout is.'];
 let updAt=0,updShown=false;
 async function checkUpdate(force){if(updShown||!navigator.onLine||location.protocol!=='https:'&&!force)return;if(!force&&Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('./index.html?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV)showUpdate(m[1])}catch(e){}}
