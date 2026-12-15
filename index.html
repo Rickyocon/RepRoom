@@ -146,7 +146,7 @@ nav.tabs a[aria-current=page]{color:var(--acc)}
 .exi{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);text-align:left;width:100%}
 .exi .ico,.card .ico{width:56px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none;overflow:hidden}.exi .ico svg{width:56px;height:36px}
 .btn{text-decoration:none}body:has(#act[hidden]) #rest{bottom:calc(132px + env(safe-area-inset-bottom))}
-.demo{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 14px;padding:8px}.demo svg{width:100%;max-height:260px;display:block}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 14px;padding:8px}.demo svg{width:100%;max-height:260px;display:block}.demo[data-m=photo] svg,.demo[data-m=anim] .dph,.demo[data-m=anim] .dsrc{display:none}.dmt{display:flex;gap:4px;padding:3px;margin:0 0 8px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}.dmt button{flex:1;padding:7px 8px;border:0;border-radius:9px;background:none;color:var(--mut);font:inherit;font-size:14px;font-weight:600}.dmt button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}.dph{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:#fff}.dph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.dph .f2{opacity:0;animation:dflip 2.8s ease-in-out infinite}@keyframes dflip{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}.dph em{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-style:normal;padding:2px 8px;border-radius:8px}.dsrc{display:block;text-align:right;font-size:11px;color:var(--mut);margin-top:4px}@media(prefers-reduced-motion:reduce){.dph{aspect-ratio:3/1;display:flex;gap:2px}.dph img{position:static;width:50%;opacity:1!important}}
 .exi.sel{background:var(--accs);border-radius:12px}
 .exi .cb{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center}
 .exi.sel .cb{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -217,7 +217,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.13 · Dec 15';
+const APPV='2.14 · Dec 15';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -1012,15 +1012,15 @@ const ARCH={
  split:{a:{th:15,sh:0,th2:-30,sh2:-100},b:{th:88,sh:-4,th2:-12,sh2:-100},an:'foot',props:['benchBack']},
  stepup:{a:{th:85,sh:-8,th2:-12,sh2:-10},b:{th:0,sh:0,th2:12,sh2:-45},an:'foot',ax:112,ay:G-22,props:['box']},
  hinge:{a:{},b:{t:95,th:12,sh:-8},an:'foot'},
- deadlift:{a:{},b:{t:122,th:68,sh:-22},an:'foot'},
+ deadlift:{a:{},b:{t:138,th:50,sh:-16},an:'foot'},
  row:{a:{t:108,th:22,sh:-10},b:{t:108,th:22,sh:-10,ua:-75,fa:5},an:'foot',pul:[175,96]},
  seatedrow:{a:{t:160,ua:92,fa:92,th:92,sh:92},b:{t:190,ua:-65,fa:85,th:92,sh:92},an:'hip',ax:72,ay:G-6,pul:[178,108],props:['plateF']},
  bench:{a:{t:-90,ua:180,fa:180,th:78,sh:2},b:{t:-90,ua:35,fa:178,th:78,sh:2},an:'hip',ax:112,ay:94,props:['bench'],ua2:1},
  floor:{a:{t:-90,ua:180,fa:180,th:132,sh:25},b:{t:-90,ua:28,fa:178,th:132,sh:25},an:'hip',ax:100,ay:G-5},
  incline:{a:{t:-128,ua:168,fa:172,th:80,sh:0},b:{t:-128,ua:40,fa:168,th:80,sh:0},an:'hip',ax:112,ay:95,props:['incline']},
  fly:{a:{t:-90,ua:178,fa:178,th:78,sh:2},b:{t:-90,ua:60,fa:115,th:78,sh:2},an:'hip',ax:112,ay:94,props:['bench']},
- skull:{a:{t:-90,ua:172,fa:172,th:78,sh:2},b:{t:-90,ua:168,fa:-75,th:78,sh:2},an:'hip',ax:112,ay:94,props:['bench']},
- pullover:{a:{t:-90,ua:178,fa:178,th:78,sh:2},b:{t:-90,ua:-100,fa:-100,th:78,sh:2},an:'hip',ax:118,ay:94,props:['bench']},
+ skull:{a:{t:-90,ua:172,fa:172,th:78,sh:2},b:{t:-90,ua:168,fa:285,th:78,sh:2},an:'hip',ax:112,ay:94,props:['bench']},
+ pullover:{a:{t:-90,ua:178,fa:178,th:78,sh:2},b:{t:-90,ua:260,fa:260,th:78,sh:2},an:'hip',ax:118,ay:94,props:['bench']},
  ohp:{a:{ua:22,fa:176},b:{ua:178,fa:180},an:'foot'},
  ohpSeat:{a:{ua:22,fa:176,th:90,sh:0},b:{ua:178,fa:180,th:90,sh:0},an:'hip',ax:96,ay:96,props:['seat']},
  curl:{a:{ua:2,fa:2},b:{ua:10,fa:158},an:'foot',pul:[150,112]},
@@ -1038,7 +1038,7 @@ const ARCH={
  hang:{v:'f',a:{ua:165,fa:176,th:3,sh:-2},b:{ua:163,fa:174,th:-2,sh:2},an:'hand',ax:112,ay:16,props:['bar']},
  hangraise:{a:{ua:180,fa:180},b:{ua:180,fa:180,th:95,sh:95},an:'hand',ax:100,ay:16,props:['barS']},
  pulldown:{a:{ua:174,fa:178,th:90,sh:0},b:{ua:18,fa:176,th:90,sh:0},an:'hip',ax:92,ay:96,props:['seat'],pul:[96,6]},
- pushup:{a:{t:114,th:-66,sh:-66,ua:-4,fa:-4},b:{t:100,th:-80,sh:-80,ua:-112,fa:10},an:'foot',ax:58},
+ pushup:{a:{t:115,th:-65,sh:-65,ua:0,fa:0},b:{t:95,th:-85,sh:-85,ua:-120,fa:10},an:'hand',ax:140,ay:G-1},
  plank:{a:{t:100,th:-80,sh:-80,ua:32,fa:90},b:{t:102,th:-78,sh:-78,ua:30,fa:90},an:'foot',ax:58},
  crunch:{a:{t:-90,ua:62,fa:95,th:135,sh:22},b:{t:-128,ua:72,fa:95,th:135,sh:22},an:'hip',ax:112,ay:G-5},
  legraise:{a:{t:-90,ua:84,fa:84,th:92,sh:92},b:{t:-90,ua:84,fa:84,th:172,sh:172},an:'hip',ax:100,ay:G-5},
@@ -1068,12 +1068,48 @@ const ARCH={
  stretch:{a:{th:85,sh:-5,th2:-30,sh2:-95},b:{t:190,th:85,sh:-5,th2:-30,sh2:-95,ua:175,fa:180},an:'foot'},
  foam:{a:{t:-100,th:118,sh:-8,ua:-100,fa:-100},b:{t:-92,th:104,sh:-4,dy:-3,ua:-100,fa:-100},an:'foot',ax:132,props:['roller']},
  ropes:{a:{t:160,th:40,sh:-20,ua:70,fa:60},b:{t:160,th:40,sh:-20,ua:110,fa:120},an:'foot',tool:'ropes'},
+ superman:{a:{t:92,ua:90,fa:90,th:-90,sh:-90},b:{t:102,ua:108,fa:108,th:-100,sh:-100},an:'hip',ax:92,ay:G-5},
+ pronearms:{a:{t:92,ua:-88,fa:-88,th:-90,sh:-90},b:{t:100,ua:112,fa:112,th:-90,sh:-90},an:'hip',ax:92,ay:G-5},
+ birddog:{a:{t:110,ua:0,fa:0,ua2:0,fa2:0,th:0,sh:-90,th2:0,sh2:-90},b:{t:110,ua:100,fa:100,ua2:0,fa2:0,th:0,sh:-90,th2:-95,sh2:-95},an:'knee',ax:84,ay:G-2},
+ bearcrawl:{a:{t:104,ua:8,fa:8,ua2:-8,fa2:-8,th:12,sh:-78,th2:-6,sh2:-100},b:{t:104,ua:-8,fa:-8,ua2:8,fa2:8,th:-6,sh:-100,th2:12,sh2:-78},an:'hip',ax:86,ay:G-22},
+ hollow:{a:{t:-92,ua:-92,fa:-92,th:92,sh:92},b:{t:-104,ua:-108,fa:-108,th:104,sh:104},an:'hip',ax:104,ay:G-5},
+ lsit:{a:{ua:0,fa:0,th:88,sh:88},b:{ua:0,fa:0,th:96,sh:96,dy:-3},an:'hand',ax:100,ay:66,props:['dip']},
+ rollout:{a:{t:150,ua:14,fa:14,th:0,sh:-90},b:{t:102,ua:100,fa:100,th:-55,sh:-90},an:'knee',ax:66,ay:G-2,tool:'wheel'},
+ pike:{a:{t:104,ua:0,fa:0,th:-76,sh:-76},b:{t:38,ua:0,fa:0,th:-32,sh:-32},an:'hand',ax:150,ay:G-1,noTool:1},
+ pikepu:{a:{t:38,ua:0,fa:0,th:-32,sh:-32},b:{t:28,ua:-112,fa:12,th:-32,sh:-32},an:'hand',ax:140,ay:G-1},
+ hspu:{a:{t:0,ua:0,fa:0,th:182,sh:182},b:{t:0,ua:95,fa:-8,th:182,sh:182},an:'hand',ax:110,ay:G-1,props:['wall']},
+ nordic:{a:{t:180,th:0,sh:-90,ua:10,fa:150},b:{t:128,th:-52,sh:-90,ua:80,fa:80},an:'knee',ax:84,ay:G-2,noTool:1},
+ supcurl:{a:{t:-68,ua:-6,fa:-6,th:82,sh:82},b:{t:-55,ua:-6,fa:-6,th:104,sh:22},an:'S',ax:56,ay:G-5,noTool:1},
+ pecdeck:{v:'f',a:{ua:88,fa:178},b:{ua:28,fa:168},an:'foot'},
+ standpress:{a:{ua:-80,fa:90,th:14,sh:0,th2:-14,sh2:-6},b:{ua:88,fa:88,th:14,sh:0,th2:-14,sh2:-6},an:'foot',pul:[26,56]},
+ machpress:{a:{ua:-80,fa:90,th:90,sh:0},b:{ua:88,fa:88,th:90,sh:0},an:'hip',ax:96,ay:96,props:['seat']},
+ kneelcrunch:{a:{t:178,ua:150,fa:225,th:0,sh:-90},b:{t:112,ua:95,fa:175,th:-12,sh:-90},an:'knee',ax:86,ay:G-2,pul:[118,4]},
+ glutekick:{a:{t:160,ua:70,fa:80,th:4,sh:-4,th2:0,sh2:0},b:{t:156,ua:70,fa:80,th:-48,sh:-40,th2:0,sh2:0},an:'foot2',ax:96,noTool:1,props:['post']},
+ seatcalf:{a:{th:90,sh:0,ua:60,fa:100},b:{th:84,sh:-6,ua:60,fa:100},an:'hip',ax:92,ay:96,props:['seat']},
+ adduct:{v:'f',a:{th:34,sh:34},b:{th:2,sh:2},both:{th2:2,sh2:2},an:'hip',ax:100,ay:G-44},
+ pulloverF:{a:{t:-90,ua:178,fa:178,th:132,sh:25},b:{t:-90,ua:262,fa:262,th:132,sh:25},an:'hip',ax:112,ay:G-5},
+ straightarm:{a:{t:168,ua:150,fa:150},b:{t:168,ua:12,fa:12},an:'foot',pul:[176,8]},
+ climber:{a:{t:104,ua:0,fa:0,th:-76,sh:-76,th2:52,sh2:-62},b:{t:104,ua:0,fa:0,th:52,sh:-62,th2:-76,sh2:-76},an:'hand',ax:150,ay:G-1},
+ invrow:{a:{t:108,ua:180,fa:180,th:-72,sh:-72},b:{t:112,ua:312,fa:150,th:-66,sh:-66},an:'hand',ax:128,ay:58,props:['lowbar']},
+ doorrow:{a:{t:208,th:26,sh:26,ua:62,fa:62},b:{t:198,th:20,sh:20,ua:-55,fa:110},an:'foot',ax:112,props:['doorR']},
+ trxrow:{a:{t:208,th:26,sh:26,ua:62,fa:62},b:{t:198,th:20,sh:20,ua:-55,fa:110},an:'foot',ax:112,pul:[178,8]},
+ pistol:{a:{ua:80,fa:85,th2:30,sh2:30},b:{t:148,th:95,sh:-25,ua:92,fa:92,th2:88,sh2:92},an:'foot'},
+ wallsit:{a:{th:90,sh:0,ua:0,fa:0},b:{th:90,sh:0,ua:2,fa:2,dy:1},an:'foot',ax:112,props:['wallB']},
+ slrdl:{a:{},b:{t:95,th:12,sh:-8,th2:-84,sh2:-86},an:'foot'},
+ childpose:{a:{t:120,th:60,sh:-90,ua:100,fa:100},b:{t:84,th:60,sh:-90,ua:90,fa:90},an:'knee',ax:84,ay:G-2},
+ catcow:{a:{t:104,ua:0,fa:0,th:0,sh:-90},b:{t:116,ua:0,fa:0,th:0,sh:-90},an:'knee',ax:84,ay:G-2},
+ hamstr:{a:{t:178,ua:120,fa:120,th:90,sh:90},b:{t:122,ua:96,fa:96,th:90,sh:90},an:'hip',ax:76,ay:G-5},
+ inchworm:{a:{t:24,ua:2,fa:2,th:0,sh:0},b:{t:100,ua:0,fa:0,th:-80,sh:-80},an:'foot',ax:66},
+ pecstr:{a:{t:180,ua:-90,fa:180},b:{t:170,ua:-104,fa:172},an:'foot',ax:110,props:['door']},
+ ankle:{a:{th:85,sh:-5,th2:-30,sh2:-95},b:{th:78,sh:-32,th2:-30,sh2:-95},an:'foot'},
+ dislocate:{a:{ua:20,fa:20},b:{ua:200,fa:200},an:'foot',noTool:1},
+ sledpush:{a:{t:130,ua:100,fa:100,th:40,sh:-12,th2:-30,sh2:-60},b:{t:130,ua:100,fa:100,th:-30,sh:-60,th2:40,sh2:-12},an:'hip',ax:86,ay:G-38,props:['sled']},
 };
 function archOf(x){
   const n=x.name.toLowerCase(),id=x.id,ty=x.type,eq=x.eq;
   if(ty==='c'){if(eq.includes('tm'))return 'treadmill';if(eq.includes('bike'))return 'bike';if(eq.includes('row'))return 'rower';if(eq.includes('rope'))return 'jacks';if(eq.includes('stair'))return 'stepup';return 'run'}
   if(ty==='x'||x.mus==='Boxing')return /rope/.test(n)?'jacks':'punch';
-  const T=[[/inverted row|trx row/,'row'],[/hanging|toes-to-bar/,'hangraise'],[/pull-up|chin-up|assisted pull/,'pullup'],[/dead hang/,'hang'],[/pulldown/,'pulldown'],[/bench dip/,'dip'],[/\bdip\b|assisted dip/,'dip'],
+  const T=[[/superman/,'superman'],[/snow angel|y-t-w|ytw/,'pronearms'],[/bird dog/,'birddog'],[/bear crawl/,'bearcrawl'],[/hollow/,'hollow'],[/l-sit/,'lsit'],[/rollout/,'rollout'],[/trx pike/,'pike'],[/handstand/,'hspu'],[/pike push/,'pikepu'],[/nordic/,'nordic'],[/sliding leg curl|trx hamstring|ball leg curl/,'supcurl'],[/^pec deck/,'pecdeck'],[/standing cable chest press|band chest press/,'standpress'],[/machine chest press/,'machpress'],[/cable crunch/,'kneelcrunch'],[/glute kickback/,'glutekick'],[/seated calf/,'seatcalf'],[/adduction/,'adduct'],[/pullover \(floor\)/,'pulloverF'],[/straight-arm/,'straightarm'],[/mountain/,'climber'],[/inverted row|table row/,'invrow'],[/doorframe row/,'doorrow'],[/trx row/,'trxrow'],[/pistol/,'pistol'],[/wall sit/,'wallsit'],[/single-leg (romanian|rdl)|single-leg rdl/,'slrdl'],[/child/,'childpose'],[/cat-cow/,'catcow'],[/hamstring stretch/,'hamstr'],[/inchworm/,'inchworm'],[/doorway|chest stretch/,'pecstr'],[/ankle/,'ankle'],[/dislocate/,'dislocate'],[/sled push/,'sledpush'],[/hanging|toes-to-bar/,'hangraise'],[/pull-up|chin-up|assisted pull/,'pullup'],[/dead hang/,'hang'],[/pulldown/,'pulldown'],[/bench dip/,'dip'],[/\bdip\b|assisted dip/,'dip'],
    [/push-up|pushup/,'pushup'],[/plank|l-sit|hollow|stir the pot|rollout|bear crawl/,'plank'],[/mountain|high knees/,'run'],[/jumping jacks/,'jacks'],
    [/leg raise|flutter/,'legraise'],[/dead bug|bird dog/,'deadbug'],[/crunch|sit-up|v-up|get-up/,'crunch'],[/russian/,'twist'],[/woodchop|rotation|pallof|windmill|halo|steering|landmine rot/,'rotate'],[/side bend/,'sidebend'],
    [/leg press/,'legpress'],[/leg extension/,'legext'],[/leg curl|hamstring curl|nordic/,'legcurl'],[/abduction|adduction|lateral walk/,'abduct'],
@@ -1083,7 +1119,7 @@ function archOf(x){
    [/wrist curl|curl/,'curl'],[/pullover|straight-arm/,'pullover'],[/cable fly|crossover|low-to-high/,'cablefly'],[/pec deck|fly|squeeze press/,'fly'],[/floor press/,'floor'],[/incline.*press/,'incline'],
    [/bench|chest press|decline|neutral-grip dumbbell press|close-grip/,'bench'],
    [/seated.*press|machine shoulder|smith machine shoulder/,'ohpSeat'],[/press|arnold/,'ohp'],
-   [/seated cable row|machine row|band row/,'seatedrow'],[/row/,'row'],
+   [/^(seated cable row|machine row|band row)/,'seatedrow'],[/row/,'row'],
    [/thruster|clean|snatch|wall ball|man maker/,'thruster'],[/swing/,'swing'],[/slam/,'slam'],[/battle rope/,'ropes'],[/jump|burpee|skater|tuck/,'jump'],
    [/rdl|romanian|good morning|back extension|superman|pull-through/,'hinge'],[/deadlift/,'deadlift'],
    [/bulgarian|split squat/,'split'],[/step-up|step-over/,'stepup'],[/lunge/,'lunge'],[/squat|hack|wall sit|pistol|cossack/,'squat'],
@@ -1112,6 +1148,9 @@ function place(o,sp,p){
   let off;const ax=sp.ax??100,ay=sp.ay??G;
   if(sp.an==='foot'){const A=sp.v==='f'?o.A:o.A;off=[ax-A[0],ay-A[1]-3]}
   else if(sp.an==='hand')off=[ax-o.W[0],ay-o.W[1]];
+  else if(sp.an==='knee')off=[ax-o.K[0],ay-o.K[1]];
+  else if(sp.an==='S')off=[ax-o.S[0],ay-o.S[1]];
+  else if(sp.an==='foot2')off=[ax-o.A2[0],ay-o.A2[1]-3];
   else off=[ax,ay];
   off[1]+=p.dy||0;
   for(const k in o)o[k]=[o[k][0]+off[0],o[k][1]+off[1]];
@@ -1131,6 +1170,13 @@ function propSvg(sp,o){
     if(pr==='lpSeat')out.push(L([88,98],[50,60],'var(--mut)',6)+L([70,100],[70,G],M,4));
     if(pr==='bar'||pr==='barS')out.push(L([60,14],[150,14],'var(--mut)',4)+L([62,14],[62,G],M,3)+L([148,14],[148,G],M,3));
     if(pr==='dip')out.push(L([80,66],[125,66],'var(--mut)',4)+L([84,66],[84,G],M,3)+L([120,66],[120,G],M,3));
+    if(pr==='lowbar')out.push(L([96,58],[168,58],'var(--mut)',4)+L([164,58],[164,G],M,3));
+    if(pr==='wall')out.push(`<rect x="${(o.A[0]+3).toFixed(1)}" y="8" width="6" height="${G-8}" fill="var(--line)"/>`);
+    if(pr==='wallB')out.push(`<rect x="${(o.H[0]-9).toFixed(1)}" y="20" width="6" height="${G-20}" fill="var(--line)"/>`);
+    if(pr==='doorR')out.push(`<rect x="106" y="14" width="5" height="${G-14}" fill="var(--line)"/>`);
+    if(pr==='door')out.push(`<rect x="${(o.W[0]-2).toFixed(1)}" y="14" width="5" height="${G-14}" fill="var(--line)"/>`);
+    if(pr==='post')out.push(`<rect x="${(o.W[0]+2).toFixed(1)}" y="20" width="6" height="${G-20}" rx="2" fill="var(--line)"/>`);
+    if(pr==='sled')out.push(`<rect x="${(o.W[0]+1).toFixed(1)}" y="${(o.W[1]-14).toFixed(1)}" width="5" height="${(G-o.W[1]+14).toFixed(1)}" fill="var(--mut)"/><rect x="${(o.W[0]+1).toFixed(1)}" y="${G-16}" width="30" height="14" rx="2" fill="var(--line)"/>`);
     if(pr==='box')out.push(`<rect x="94" y="${G-22}" width="44" height="22" rx="2" fill="var(--line)"/>`);
     if(pr==='step')out.push(`<rect x="84" y="${G-3}" width="34" height="5" rx="1" fill="var(--line)"/>`);
     if(pr==='treadmill')out.push(`<rect x="44" y="${G-8}" width="116" height="8" rx="4" fill="var(--line)"/>`+L([156,G-6],[146,60],'var(--mut)',4)+L([146,60],[128,62],'var(--mut)',4));
@@ -1145,6 +1191,8 @@ function propSvg(sp,o){
 }
 function toolSvg(sp,o){
   const A='var(--acc)';const t=sp.tool;const hands=sp.v==='f'?[o.wR,o.wL]:[o.W];
+  if(sp.tool2==='wheel')return CI([o.W[0],o.W[1]+3],6,'none',A)+CI([o.W[0],o.W[1]+3],1.8,A);
+  if(sp.arch==='abduct'&&t==='band')return L(o.kR,o.kL,A,2.5);
   if(sp.tool2==='sled')return L([o.A[0]-2,o.A[1]-16],[o.A[0]+12,o.A[1]+8],A,6);
   if(sp.tool2==='pad')return CI(o.A,4,A);
   if(sp.tool2==='ankle')return t==='db'?`<rect x="${(o.A[0]-6).toFixed(1)}" y="${(o.A[1]-3).toFixed(1)}" width="12" height="6" rx="2" fill="${A}"/>`:CI(o.A,4,A);
@@ -1178,6 +1226,8 @@ function specOf(x){
   const a=archOf(x),A=ARCH[a]||ARCH.curl;const tool=toolOf(x);
   const fill=o=>{['ua','fa','th','sh'].forEach(k=>{if(o[k+'2']==null)o[k+'2']=o[k]});return o};const sp={...A,tool,arch:a,v:A.v||'s',a:fill({...S0,...A.both,...A.a}),b:fill({...S0,...A.both,...A.b})};
   if(A.tool)sp.tool2=A.tool;
+  if(A.noTool)sp.tool='';
+  if(tool==='band'&&['ohp','curl','frontraise','uprow','shrug','ohext'].includes(a))sp.pul=[sp.v==='f'?100:108,G-1];
   if(x.type==='x'&&x.eq.includes('bag'))sp.bag=true;
   if(tool==='bar'&&(a==='squat'||a==='lunge'||a==='split'||a==='calf'||a==='hinge'&&/good morning/i.test(x.name))){sp.barAt='S';['a','b'].forEach(k=>{sp[k].ua=-60;sp[k].fa=172})}
   if(tool==='bar'&&sp.v==='s'&&['curl','ohp','thruster','row','deadlift','hinge','shrug','frontraise'].includes(a))sp.v=sp.v;
@@ -1720,10 +1770,14 @@ function wDetail(id){
   $('#wrep',d).onclick=()=>startFrom({name:w.name,id:w.tid,pid:w.pid,ex:w.ex.map(e=>({ex:e.ex,n:e.sets.length,lo:e.lo,hi:e.hi,rpe:e.rpe,rest:e.rest}))},w.pid);
   $('#wmore',d).onclick=()=>menu('Workout',[{label:'Save as template',icon:'tpl',run:()=>{put('templates',{id:nid(),name:w.name,ex:w.ex.map(e=>({ex:e.ex,n:e.sets.length,lo:e.lo,hi:e.hi,rest:e.rest}))});toast('Saved to My templates');render()}},{label:'Delete workout',icon:'trash',danger:true,run:()=>confirmBox('Delete this workout from your history?','Delete',true).then(ok=>{if(ok){del('workouts',id);closeAllSheets();render()}})}]);
 }
+const PHOTO={"db_bench":"Dumbbell_Bench_Press","incl_press":"Incline_Dumbbell_Press","neutral_press":"Dumbbell_Bench_Press_with_Neutral_Grip","decl_press":"Decline_Dumbbell_Bench_Press","floor_press":"Dumbbell_Floor_Press","db_fly":"Dumbbell_Flyes","incl_fly":"Incline_Dumbbell_Flyes","squeeze":"Svend_Press","pushup":"Pushups","bw_decline":"Push-Ups_With_Feet_Elevated","bw_chairdip":"Bench_Dips","bw_slrdl":"Kettlebell_One-Legged_Deadlift","table_row":"Inverted_Row","pullup":"Pullups","chinup":"Chin-Up","band_pd":"Wide-Grip_Lat_Pulldown","row1":"One-Arm_Dumbbell_Row","cs_row":"Dumbbell_Incline_Row","bo_row":"Bent_Over_Two-Dumbbell_Row","pullover":"Bent-Arm_Dumbbell_Pullover","lat_row":"One-Arm_Dumbbell_Row","renegade":"Alternating_Renegade_Row","kroc":"One-Arm_Dumbbell_Row","shrug":"Dumbbell_Shrug","seat_press":"Dumbbell_Shoulder_Press","stand_press":"Standing_Dumbbell_Press","arnold":"Arnold_Dumbbell_Press","lat_raise":"Side_Lateral_Raise","seat_lat":"Seated_Side_Lateral_Raise","lean_lat":"One-Arm_Side_Laterals","front_raise":"Front_Dumbbell_Raise","rear_fly":"Seated_Bent-Over_Rear_Delt_Raise","incl_rear":"Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench","upright":"Standing_Dumbbell_Upright_Row","curl":"Dumbbell_Bicep_Curl","hammer":"Hammer_Curls","incl_curl":"Incline_Dumbbell_Curl","spider":"Spider_Curl","conc_curl":"Concentration_Curls","zottman":"Zottman_Curl","oh_ext":"Standing_Dumbbell_Triceps_Extension","skull":"Lying_Dumbbell_Tricep_Extension","cg_press":"Close-Grip_Dumbbell_Press","tate":"Tate_Press","kickback":"Tricep_Dumbbell_Kickback","bench_dip":"Bench_Dips","goblet":"Goblet_Squat","front_sq":"Dumbbell_Squat","heel_goblet":"Goblet_Squat","bss":"Split_Squat_with_Dumbbells","split_sq":"Split_Squats","rev_lunge":"Dumbbell_Rear_Lunge","stepup":"Dumbbell_Step_Ups","walk_lunge":"Dumbbell_Lunges","sumo":"Plie_Dumbbell_Squat","rdl":"Stiff-Legged_Dumbbell_Deadlift","sl_rdl":"Kettlebell_One-Legged_Deadlift","good_morning":"Good_Morning","slide_curl":"Ball_Leg_Curl","hip_thrust":"Barbell_Hip_Thrust","glute_bridge":"Single_Leg_Glute_Bridge","swing":"One-Arm_Kettlebell_Swings","calf":"Standing_Dumbbell_Calf_Raise","sl_calf":"Standing_Dumbbell_Calf_Raise","seat_calf":"Dumbbell_Seated_One-Leg_Calf_Raise","plank":"Plank","side_plank":"Side_Bridge","dead_bug":"Dead_Bug","wcrunch":"Weighted_Crunches","russian":"Russian_Twist","leg_raise":"Flat_Bench_Lying_Leg_Raise","side_bend":"Dumbbell_Side_Bend","hang_knee":"Hanging_Leg_Raise","bw_squat":"Bodyweight_Squat","bw_lunge":"Crossover_Reverse_Lunge","jump_sq":"Freehand_Jump_Squat","farmer":"Farmers_Walk","thruster":"Kettlebell_Thruster","clean_press":"Clean_and_Press","snatch":"One-Arm_Kettlebell_Snatch","tm_run":"Running_Treadmill","tm_int":"Running_Treadmill","tm_incl":"Walking_Treadmill","bb_bench":"Barbell_Bench_Press_-_Medium_Grip","bb_incl":"Barbell_Incline_Bench_Press_-_Medium_Grip","bb_cgbench":"Close-Grip_Barbell_Bench_Press","bb_floor":"Floor_Press","bb_ohp":"Standing_Military_Press","bb_push_press":"Push_Press","bb_row":"Bent_Over_Barbell_Row","bb_pendlay":"Bent_Over_Barbell_Row","bb_squat":"Barbell_Squat","bb_front":"Front_Barbell_Squat","bb_box_squat":"Box_Squat","bb_dl":"Barbell_Deadlift","bb_sumo":"Sumo_Deadlift","bb_rdl":"Romanian_Deadlift","bb_gm":"Good_Morning","bb_hip_thrust":"Barbell_Hip_Thrust","bb_lunge":"Barbell_Lunge","bb_split":"Split_Squats","bb_shrug":"Barbell_Shrug","bb_upright":"Upright_Barbell_Row","bb_curl":"Barbell_Curl","bb_clean":"Power_Clean","bb_calf":"Standing_Barbell_Calf_Raise","bb_rollout":"Barbell_Ab_Rollout_-_On_Knees","ez_curl":"EZ-Bar_Curl","ez_preacher":"Preacher_Curl","ez_skull":"EZ-Bar_Skullcrusher","ez_reverse":"Reverse_Barbell_Curl","ez_upright":"Upright_Barbell_Row","trap_dl":"Trap_Bar_Deadlift","lm_row":"Bent_Over_One-Arm_Long_Bar_Row","lm_rot":"Landmine_180s","smith_bench":"Smith_Machine_Bench_Press","smith_incl":"Smith_Machine_Incline_Bench_Press","smith_ohp":"Smith_Machine_Overhead_Shoulder_Press","smith_squat":"Smith_Machine_Squat","smith_split":"Smith_Single-Leg_Split_Squat","smith_row":"Smith_Machine_Bent_Over_Row","smith_calf":"Smith_Machine_Calf_Raise","smith_hip":"Smith_Machine_Hip_Raise","cb_fly":"Flat_Bench_Cable_Flyes","cb_press":"Standing_Cable_Chest_Press","cb_pulldown":"Wide-Grip_Lat_Pulldown","lat_pd":"Wide-Grip_Lat_Pulldown","lat_pd_cg":"Close-Grip_Front_Lat_Pulldown","cb_row":"Seated_Cable_Rows","cb_row1":"Seated_One-arm_Cable_Pulley_Rows","cb_straight":"Straight-Arm_Pulldown","cb_facepull":"Face_Pull","cb_lat":"Cable_Seated_Lateral_Raise","cb_rear":"Cable_Rear_Delt_Fly","cb_shrug":"Cable_Shrugs","cb_curl":"Standing_Biceps_Cable_Curl","cb_rope_hammer":"Cable_Hammer_Curls_-_Rope_Attachment","cb_pushdown":"Triceps_Pushdown_-_Rope_Attachment","cb_bar_pushdown":"Triceps_Pushdown","cb_oh_ext":"Cable_Rope_Overhead_Triceps_Extension","cb_crunch":"Cable_Crunch","cb_pallof":"Pallof_Press","cb_chop":"Standing_Cable_Wood_Chop","cb_kickback":"One-Legged_Cable_Kickback","cb_pullthru":"Pull_Through","cb_wrist":"Cable_Wrist_Curl","m_chest":"Machine_Bench_Press","m_pec":"Butterfly","m_rear":"Reverse_Machine_Flyes","m_shoulder":"Machine_Shoulder_Military_Press","m_legpress":"Leg_Press","m_hack":"Hack_Squat","m_legext":"Leg_Extensions","m_legcurl":"Lying_Leg_Curls","m_calf":"Standing_Calf_Raises","m_abd":"Thigh_Abductor","m_add":"Thigh_Adductor","m_assist_pu":"Band_Assisted_Pull-Up","m_assist_dip":"Dip_Machine","m_backext":"Hyperextensions_Back_Extensions","kb_swing":"One-Arm_Kettlebell_Swings","kb_goblet":"Goblet_Squat","kb_press":"Two-Arm_Kettlebell_Military_Press","kb_snatch":"One-Arm_Kettlebell_Snatch","kb_row":"One-Arm_Kettlebell_Row","kb_tgu":"Kettlebell_Turkish_Get-Up_Lunge_style","kb_windmill":"Kettlebell_Windmill","kb_carry":"Farmers_Walk","kb_lunge":"Dumbbell_Rear_Lunge","bd_pullapart":"Band_Pull_Apart","bd_ohp":"Shoulder_Press_-_With_Bands","bd_lat":"Lateral_Raise_-_With_Bands","bd_gm":"Band_Good_Morning","bd_walk":"Monster_Walk","bd_squat":"Squats_-_With_Bands","pu_neutral":"V-Bar_Pullup","pu_wide":"Wide-Grip_Rear_Pull-Up","pu_hlr":"Hanging_Leg_Raise","inv_row":"Inverted_Row","dip":"Parallel_Bar_Dip","trx_row":"Inverted_Row_with_Straps","trx_pushup":"Suspended_Push-Up","abwheel":"Ab_Roller","ball_curl":"Ball_Leg_Curl","ball_crunch":"Exercise_Ball_Crunch","mb_slam":"One-Arm_Medicine_Ball_Slam","mb_rot":"Medicine_Ball_Scoop_Throw","plate_pinch":"Plate_Pinch","plate_front":"Front_Plate_Raise","box_jump":"Front_Box_Jump","box_stepup":"Dumbbell_Step_Ups","ropes_wave":"Battling_Ropes","ropes_slam":"Battling_Ropes","sled_push":"Sled_Push","sled_pull":"Sled_Drag_-_Harness","db_single_bench":"One_Arm_Dumbbell_Bench_Press","db_cross_hammer":"Cross_Body_Hammer_Curl","db_wrist":"Seated_Dumbbell_Palms-Up_Wrist_Curl","db_rev_wrist":"Seated_Dumbbell_Palms-Down_Wrist_Curl","db_lying_rear":"Lying_Rear_Delt_Raise","bw_diamond":"Push-Ups_-_Close_Triceps_Position","bw_wide":"Push-Up_Wide","bw_decline_pu":"Push-Ups_With_Feet_Elevated","bw_hspu":"Handstand_Push-Ups","bw_pistol":"Kettlebell_Pistol_Squat","bw_nordic":"Natural_Glute_Ham_Raise","bw_calf":"Standing_Calf_Raises","bw_superman":"Superman","bw_crunch":"Crunches","bw_bicycle":"Cross-Body_Crunch","bw_situp":"Sit-Up","bw_flutter":"Flutter_Kicks","bw_mtn":"Mountain_Climbers","bw_skater":"Lateral_Bound","bw_tuck":"Knee_Tuck_Jump","bw_inchworm":"Inchworm","bike":"Bicycling_Stationary","bike_int":"Bicycling_Stationary","rower":"Rowing_Stationary","rower_int":"Rowing_Stationary","ellip":"Elliptical_Trainer","stair":"Stairmaster","tm_sprint":"Running_Treadmill","tm_walk":"Walking_Treadmill","rope_skip":"Rope_Jumping","mob_wgs":"Worlds_Greatest_Stretch","mob_couch":"Intermediate_Hip_Flexor_and_Quad_Stretch","mob_ham":"Hamstring_Stretch","mob_child":"Childs_Pose","mob_catcow":"Cat_Stretch","foam_quad":"Quadriceps-SMR","foam_back":"Rhomboids-SMR","foam_it":"Iliotibial_Tract-SMR","foam_lat":"Latissimus_Dorsi-SMR"};
+function demoMode(){try{return localStorage.getItem('rr_demo')||'photo'}catch(e){return 'photo'}}
+function demoBox(x){const ph=PHOTO[x.id];const m=ph&&demoMode()==='photo'?'photo':'anim';
+  return `<div class="demo" data-m="${m}">${ph?`<div class="dmt" role="group" aria-label="Demo style"><button data-a="demoMode" data-id="photo" aria-pressed="${m==='photo'}">Photos</button><button data-a="demoMode" data-id="anim" aria-pressed="${m==='anim'}">Animation</button></div>`:''}<svg id="demoSvg" viewBox="22 2 166 120" role="img" aria-label="${esc('Animated demonstration of '+x.name)}"></svg>${ph?`<div class="dph" role="img" aria-label="${esc('Start and finish photos of '+x.name)}"><img src="demo/${ph}_0.jpg" alt="" loading="lazy"><img class="f2" src="demo/${ph}_1.jpg" alt="" loading="lazy"><em>Start ⇄ finish</em></div><small class="dsrc">Photos: Free Exercise DB</small>`:''}</div>`}
 function exInfo(id){
   const x=exById(id);const s=exStats(id);const cnt=doneW().filter(w=>w.ex.some(e=>e.ex===id)).length;const last=lastFor(id);const st=sticky(id);
   const rp=doneW().slice(0,5).flatMap(w=>w.ex.filter(e=>e.ex===id).flatMap(e=>e.sets.map(z=>z.rpe).filter(Boolean)));
-  const dI=sheet(x.name,`<div class="demo"><svg id="demoSvg" viewBox="22 2 166 120" role="img" aria-label="${esc('Animated demonstration of '+x.name)}"></svg></div>
+  const dI=sheet(x.name,`${demoBox(x)}
   <div class="chips" style="margin-bottom:12px"><span class="tag">${esc(x.mus)}</span>${(x.eq.length?x.eq.map(q=>EQN[q]||q):['Bodyweight']).map(q=>`<span class="tag">${esc(q)}</span>`).join('')}${x.custom?'<span class="tag">Custom</span>':''}</div>
   ${st?stickyHtml(st.text,'stickyEdit',id):`<button class="btn sm" data-a="stickyEdit" data-id="${esc(id)}">${I('pin',16)} Add sticky note</button>`}
   ${x.cue?`<p style="font-size:17px">${esc(x.cue)}</p>`:''}
@@ -1890,6 +1944,7 @@ const A={
  eq:(b)=>{const k=b.dataset.id;setSettings({eq:{...ST().eq,[k]:!ST().eq[k]}});b.setAttribute('aria-pressed',!!ST().eq[k])},
  geq:(b)=>{const k=b.dataset.id;setSettings({geq:{...ST().geq,[k]:!ST().geq[k]}});b.setAttribute('aria-pressed',!!ST().geq[k])},
  pmode:(b)=>{setSettings({pmode:b.dataset.id==='on'});reSet();const t=top_();if(t&&t.el._foot)t.el._foot();render()},
+ demoMode:(b)=>{const m=b.dataset.id;try{localStorage.setItem('rr_demo',m)}catch(e){}const d=b.closest('.demo');d.dataset.m=m;d.querySelectorAll('.dmt button').forEach(c=>c.setAttribute('aria-pressed',c===b))},
  appIcon:(b)=>{const k=b.dataset.id;try{if(k==='classic')localStorage.removeItem('rr_icon');else localStorage.setItem('rr_icon',k)}catch(e){}applyIcon(k);b.parentNode.querySelectorAll('.icc').forEach(c=>c.setAttribute('aria-pressed',c===b));iconHow()},
  iconHow:()=>iconHow(),
  iconCopy:(b)=>{const v=$('#iclink',top_()?.el)?.value||'';try{navigator.clipboard.writeText(v).then(()=>toast('Link copied. Paste it into Safari.'),()=>{const i=$('#iclink',top_()?.el);i&&i.select();toast('Select the link and copy it')})}catch(e){toast('Select the link and copy it')}},
@@ -1950,7 +2005,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rEnd)tick
 /* ---------- updates ---------- */
 // Home Screen apps on iPhone often resume instead of reloading, so check for a newer version
 // whenever the app comes back to the front, and offer a one-tap refresh.
-const WHATSNEW=['Pick your Home Screen icon color: Classic, Blush & white, Rose, Sage, Sky, Lilac, Midnight and more. Go to Settings → Appearance → Home Screen icon. It only affects your phone, and RepRoom walks you through switching safely.','Long workout and exercise names now stay neatly inside their cards.'];
+const WHATSNEW=['Real exercise photos: tap any exercise to see start and finish photos for over 230 moves. Switch between Photos and Animation at the top of the demo, and RepRoom remembers your pick.','Fixed about 40 exercise animations that showed the wrong position, like Superman, Bird Dog, Pec Deck, Mountain Climbers, Inverted Rows and stretches. Push-ups, pullovers and skull crushers move correctly now.'];
 let updAt=0,updShown=false;
 async function checkUpdate(force){if(updShown||!navigator.onLine||location.protocol!=='https:'&&!force)return;if(!force&&Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('./index.html?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV)showUpdate(m[1])}catch(e){}}
@@ -1961,7 +2016,7 @@ function showUpdate(v){if(updShown)return;updShown=true;const el=document.create
 function whatsNew(){const k='rr_seenV',seen=localStorage.getItem(k);localStorage.setItem(k,APPV);if(seen===APPV||!ST().onb||!WHATSNEW.length||S.active)return;
   const d=sheet(`What's new`,`<p class="xs mut" style="margin-top:0">Version ${esc(APPV)}</p><ul style="padding-left:20px;margin:8px 0;display:grid;gap:10px">${WHATSNEW.map(x=>`<li class="sm">${esc(x)}</li>`).join('')}</ul>`,`<button class="btn pri" id="wnok" style="flex:1">Got it</button>`);$('#wnok',d).onclick=()=>closeSheet()}
 setTimeout(()=>checkUpdate(),4000);setInterval(()=>{if(!document.hidden)checkUpdate()},30*60000);
-window.__hi={genProgram,exById,allEx,STARTERS,get S(){return S},get sync(){return sync},get fdb(){return fdb},checkUpdate,whatsNew};
+window.__hi={genProgram,exById,allEx,STARTERS,get S(){return S},get sync(){return sync},get fdb(){return fdb},checkUpdate,whatsNew,archOf,specOf,figSvg,lerp,SPECS,PHOTO};
 (async()=>{await loadState();route();renderActive();afterLoad();bootSync();setTimeout(()=>{if(!stack.length)whatsNew()},1200)})();
 if('serviceWorker' in navigator&&location.protocol==='https:'){const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW)checkUpdate(true)})}
 }
