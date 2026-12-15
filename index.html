@@ -156,6 +156,7 @@ nav.tabs a[aria-current=page]{color:var(--acc)}
 .nopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font:inherit}.nopt+.nopt{margin-top:8px}
 .nopt b{display:block;font-size:16px}.nopt .sp>span{display:block;font-size:13px;color:var(--mut);margin-top:1px}.nopt>svg:last-child{color:var(--mut);flex:none}
 .noi{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--card);color:var(--acc)}.nopt.pri .noi{background:var(--acc);color:var(--acc-ink)}
+.pgh{display:flex;align-items:center;gap:8px;margin:-4px 0 12px}.pgh .sp{min-width:0}.pgh b{display:block;font-size:16px;overflow-wrap:anywhere}.pgh .sp>span{display:block;font-size:13px;color:var(--mut);margin-top:1px}.pgh .btn{flex:none}.pgh .pgd{padding-left:10px;padding-right:10px}
 .stp{display:flex;align-items:center;gap:6px}.stp .ib{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;font-size:22px;font-weight:600;color:var(--ink);background:var(--card2)}.stp .ib:disabled{opacity:.35}.stp b{min-width:64px;text-align:center;font-size:17px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.seg button{padding:8px 12px;font-weight:600;font-size:14px;color:var(--mut);display:inline-flex;align-items:center;gap:5px;background:none;border:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .cer{margin:12px 0 10px;gap:8px;flex-wrap:wrap}.cei .cico{width:52px;height:44px;flex:none;border-radius:10px;background:var(--card2);border:0;padding:2px}.cei .cico svg{width:100%;height:100%}.cen{font-size:14px;padding:10px 12px}
@@ -241,7 +242,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.17.4 · Dec 15';
+const APPV='2.17.5 · Dec 15';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -1576,8 +1577,8 @@ function vWorkouts(){
   const others=PM()?progs.filter(p=>!ap||p.id!==ap.id):[];
   return `<div class="wrap"><div class="sec" style="margin-top:28px"><h1 class="sp">Workouts</h1><button class="btn pri sm" data-a="newTpl">${I('plus',18)} Template</button></div>
   <div class="list"><button class="btn full" data-a="startEmpty">Start an empty workout</button></div>
-  ${PM()?`<div class="sec"><h2>Program workouts</h2>${ap?`<button class="btn sm" data-a="progEdit" data-id="${ap.id}">${I('edit',16)} Edit program</button><button class="btn sm" data-a="progMenu" data-id="${ap.id}" aria-label="Program options">${I('dots',18)}</button>`:''}</div>
-  ${ap?`<p class="sm mut" style="margin:-6px 0 12px"><b style="color:var(--ink)">${esc(ap.name)}</b> · edits here update your program</p><div class="list">${progTpls(ap).map(([t,tag])=>tplCard(t,tag)).join('')}<button class="btn full" data-a="progAdd">${I('plus')} Add a workout to this program</button></div>`
+  ${PM()?`<div class="sec"><h2>Program workouts</h2></div>
+  ${ap?`<div class="pgh"><div class="sp"><b>${esc(ap.name)}</b><span>Edits here update your program</span></div><button class="btn sm" data-a="progEdit" data-id="${ap.id}">${I('edit',16)} Edit</button><button class="btn sm pgd" data-a="progMenu" data-id="${ap.id}" aria-label="Program options">${I('dots',18)}</button></div><div class="list">${progTpls(ap).map(([t,tag])=>tplCard(t,tag)).join('')}<button class="btn full" data-a="progAdd">${I('plus')} Add a workout to this program</button></div>`
    :`<div class="card"><p class="sm" style="margin:0 0 10px">You don't have a program yet. Build one and its workouts show up here, ready to view and edit.</p><button class="btn pri sm" data-a="gen">${I('spark',16)} Build my program</button></div>`}`:''}
   <div class="sec"><h2>My templates</h2></div>${mine.length?`<div class="list">${mine.map(t=>tplCard(t)).join('')}</div>`:newOpts('Rather go at your own pace? Make your own workouts and start them whenever you like.')}
   ${startersBlock()}
