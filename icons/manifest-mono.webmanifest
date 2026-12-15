@@ -1,0 +1,29 @@
+{
+ "name": "RepRoom",
+ "short_name": "RepRoom",
+ "description": "Workouts built from the equipment you own. Track every set, rest and PR.",
+ "start_url": "../?icon=mono",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#14181e",
+ "theme_color": "#14181e",
+ "orientation": "portrait",
+ "icons": [
+  {
+   "src": "icon-192-mono.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512-mono.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512-mono.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
