@@ -157,6 +157,7 @@ nav.tabs a[aria-current=page]{color:var(--acc)}
 .nopt b{display:block;font-size:16px}.nopt .sp>span{display:block;font-size:13px;color:var(--mut);margin-top:1px}.nopt>svg:last-child{color:var(--mut);flex:none}
 .noi{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--card);color:var(--acc)}.nopt.pri .noi{background:var(--acc);color:var(--acc-ink)}
 .pgh{display:flex;align-items:center;gap:8px;margin:-4px 0 12px}.pgh .sp{min-width:0}.pgh b{display:block;font-size:16px;overflow-wrap:anywhere}.pgh .sp>span{display:block;font-size:13px;color:var(--mut);margin-top:1px}.pgh .btn{flex:none}.pgh .pgd{padding-left:10px;padding-right:10px}
+.plg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.plc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;min-width:0}.plc .ico{width:100%;height:72px;margin-bottom:6px}.plc .ico svg{width:100%;height:100%}.plc b{font-size:15px;line-height:1.2}.plc>span:last-child{font-size:12px;color:var(--mut)}
 .stp{display:flex;align-items:center;gap:6px}.stp .ib{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;font-size:22px;font-weight:600;color:var(--ink);background:var(--card2)}.stp .ib:disabled{opacity:.35}.stp b{min-width:64px;text-align:center;font-size:17px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.seg button{padding:8px 12px;font-weight:600;font-size:14px;color:var(--mut);display:inline-flex;align-items:center;gap:5px;background:none;border:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .cer{margin:12px 0 10px;gap:8px;flex-wrap:wrap}.cei .cico{width:52px;height:44px;flex:none;border-radius:10px;background:var(--card2);border:0;padding:2px}.cei .cico svg{width:100%;height:100%}.cen{font-size:14px;padding:10px 12px}
@@ -242,7 +243,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.17.5 · Dec 15';
+const APPV='2.18 · Dec 28';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -585,6 +586,116 @@ const EXRAW2=[
 ['foam_lat','Foam Roll Lats','Mobility','foam','t','mob','On your side, arm overhead.'],
 ];
 const EX=[...EXRAW,...EXRAW2].map(([id,name,mus,eq,type,pat,cue])=>({id,name:name.replace('Y-T-W','YTW').replace(/\s*[-–—]\s*/g,' '),mus,eq:eq?eq.split(' '):[],type,pat:pat.split(' '),cue}));
+/* ---------- Pilates ----------
+   [id, name, muscle, equipment, type, pose, how-to, focus, flags, accessories drawn on the figure]
+   focus: c core, l glutes and legs, u arms and back. flags: s each side, w good warm-up, z good cool-down.
+   accessories: R ring, B ball (at: h hands, k knees, a ankles, p hips, b back, n behind knee, s hip side); '-' band between two points
+   (W/w hands, K/k knees, A/a ankles, or x,y for an anchor) */
+const PILRAW=[
+// classic mat
+['pl_rolldown','Pilates Roll Down','Core','','r','p_rolldown','Sit tall, knees bent, arms forward. Tuck your pelvis and lower back one bone at a time to halfway, then curl back up.','c','w'],
+['pl_hundred','The Hundred','Core','','t','p_hundred','Head and shoulders up, legs in tabletop. Pump straight arms by your sides: breathe in for 5 pumps, out for 5.','c','w'],
+['pl_rollup','Roll Up','Core','','r','p_rollup','Lie long, arms overhead. Peel up one vertebra at a time and reach for your toes, then roll back down slowly.','c',''],
+['pl_neckpull','Neck Pull','Core','','r','p_neckpull','Like a roll up with your hands behind your head and feet flexed. Do not yank your neck.','c',''],
+['pl_legcircle','Single Leg Circles','Core','','r','p_legcircle','One leg to the ceiling, hips still. Draw small circles, then reverse.','cl','sw'],
+['pl_rolling','Rolling Like a Ball','Core','','r','p_rolling','Hug your shins in a tight C curve, roll back to your shoulder blades and up to balance.','c','w'],
+['pl_singleleg','Single Leg Stretch','Core','','r','p_sls','Curl up. Hug one knee in while the other leg reaches long, then switch.','c',''],
+['pl_doubleleg','Double Leg Stretch','Core','','r','p_dls','Curl up, hug both knees. Reach arms and legs away, circle the arms and hug back in.','c',''],
+['pl_scissors','Pilates Scissors','Core','','r','p_scissor','Curl up, both legs straight. Pull one leg toward you with a double pulse, then switch.','c',''],
+['pl_lowerlift','Double Straight Leg Lower Lift','Core','','r','p_lowerlift','Hands behind your head. Lower straight legs only as far as your back stays down, then lift.','c',''],
+['pl_crisscross','Criss Cross','Core','','r','p_criss','Hands behind head. Rotate your ribs toward the bent knee as the other leg reaches long.','c',''],
+['pl_openrocker','Open Leg Rocker','Core','','r','p_rocker','Balance in a V holding your shins. Roll back to your shoulders and return to balance.','c',''],
+['pl_corkscrew','Corkscrew','Core','','r','p_cork','Legs together to the ceiling. Circle them one way, then the other, with a still upper body.','c',''],
+['pl_jackknife','Jackknife','Core','','r','p_jack','Legs up, press your arms down and lift your hips toward the ceiling. Lower with control. Advanced.','c',''],
+['pl_teaser','Teaser','Core','','r','p_teaser','From lying, curl up to balance in a V with arms reaching to your toes. Lower slowly.','c',''],
+['pl_spinefwd','Spine Stretch Forward','Mobility','','r','p_spinefwd','Sit tall, legs long. Exhale and round forward from the top of your head, then stack back up.','cm','wz'],
+['pl_saw','The Saw','Core','','r','p_saw','Sit wide, arms out. Twist, then reach your little finger past the opposite toes.','c','s'],
+['pl_spinetwist','Seated Spine Twist','Core','','r','p_twist','Sit tall, arms out wide. Twist from your waist with two pulses, hips still.','c','wz'],
+['pl_swan','Swan','Lower back','','r','p_swan','Face down, hands under shoulders. Lengthen and lift your chest, then lower.','u','w'],
+['pl_swandive','Swan Dive','Lower back','','r','p_swandive','From a swan, rock forward and back with legs lifting. Advanced.','u',''],
+['pl_slkick','Single Leg Kick','Hamstrings','','r','p_slk','On your forearms, kick one heel toward your seat twice, then switch.','l',''],
+['pl_dlkick','Double Leg Kick','Hamstrings','','r','p_dlk','Face down, hands clasped on your back. Kick both heels, then reach back and lift your chest.','lu',''],
+['pl_swimming','Swimming','Lower back','','t','p_swim','Face down, lift arms, chest and legs. Flutter opposite arm and leg while breathing steadily.','cu',''],
+['pl_shoulderbridge','Shoulder Bridge','Glutes','','r','p_sbridge','Hold a bridge. Extend one leg, kick it up and lower it without dropping your hips.','l','s'],
+['pl_sidekick','Side Kick Front and Back','Abductors','','r','p_sidekick','Lie on your side. Sweep the top leg forward and back at hip height, waist lifted.','l','s'],
+['pl_sidecircle','Side Kick Circles','Abductors','','r','p_sidecircle','Lie on your side, top leg at hip height. Draw small circles both ways.','l','s'],
+['pl_legpullfront','Leg Pull Front','Core','','r','p_lpf','Hold a plank. Lift one straight leg, pulse, and switch without rocking your hips.','cu',''],
+['pl_legpullback','Leg Pull Back','Core','','r','p_lpb','Face up, hands under shoulders, hips high. Kick one leg up and switch.','cu',''],
+['pl_mermaid','Mermaid Stretch','Mobility','','t','p_mermaid','Sit with your legs folded to one side. Reach one arm up and over to stretch your side.','cm','swz'],
+['pl_seal','Seal','Core','','r','p_rolling','Hold your ankles through your legs, roll back, clap your feet and roll up.','c','z'],
+['pl_pushup','Pilates Push Up','Chest','','r','pushup','Roll down, walk out to a plank, do 3 push ups with elbows close, walk back and roll up.','u',''],
+// light weights
+['pl_armcircle','Pilates Arm Circles','Shoulders','db','w','p_armcircle','Very light weights. Arms out to the sides, draw small slow circles both ways.','u','w'],
+['pl_hugtree','Hug a Tree','Chest','db','w','p_hugtree','Arms wide with soft elbows. Bring them together as if hugging a tree, then open.','u',''],
+['pl_chestexp','Chest Expansion','Back','db','w','p_chestexp','Stand tall. Press straight arms back past your hips and turn your head side to side.','u',''],
+['pl_curls','Pilates Bicep Curls','Biceps','db','w','curl','Slow curls with your ribs stacked over your hips and abs drawn in.','u',''],
+['pl_boxing','Pilates Boxing Punches','Shoulders','db','w','punch','Light weights, hinge slightly and punch forward, one arm at a time.','uc',''],
+['pl_sidebend','Pilates Side Bend','Core','db','w','sidebend','Stand tall, slide one weight down your side and lift back up using your waist.','c','s'],
+// ring
+['pl_ringsqpress','Ring Squat with Chest Press','Full body','ring','r','p_squatf','Hold the ring at your chest. Squeeze it as you sit into a squat.','lu','',[['R','h']]],
+['pl_ringthigh','Ring Inner Thigh Squat','Adductors','ring','r','p_oversquat','Ring just above your knees. Keep squeezing as you squat and reach your arms up.','l','',[['R','k']]],
+['pl_ringside','Ring Side Arm Press','Back','ring','r','p_sidepress','One handle on your hip, hand on the other. Press your arm in toward your side.','u','s',[['R','s']]],
+['pl_ringchest','Ring Chest Press','Chest','ring','r','p_chest','Ring in front of your chest, elbows soft. Squeeze, hold a beat, release slowly.','u','w',[['R','h']]],
+['pl_ringbridge','Ring Glute Bridge','Glutes','ring','r','bridge','Ring between your thighs. Squeeze lightly and lift your hips into a bridge.','lc','',[['R','k']]],
+['pl_ringswan','Ring Swan','Lower back','ring','r','p_ringswan','Face down, hands stacked on the ring. Press down to float your chest up.','u','',[['R','h']]],
+['pl_ringsideleg','Ring Side Lying Leg Lift','Adductors','ring','r','p_sideboth','Lie on your side, ring between your ankles. Squeeze and lift both legs.','lc','s',[['R','a']]],
+['pl_ringsqueeze','Ring Inner Thigh Squeeze','Adductors','ring','r','p_sitsqueeze','Sit leaning on your hands, ring between your knees. Squeeze, hold and release.','l','',[['R','k']]],
+['pl_ringhundred','Ring Hundred','Core','ring','t','p_hundred','Ring between your calves, legs in tabletop, head up. Pump your arms for 100 counts.','c','',[['R','a']]],
+// ankle bands
+['pl_ankside','Ankle Band Side Leg Lift','Abductors','ankle','r','p_standside','Stand tall and lift one straight leg out to the side without leaning.','l','s',[['-','A','a']]],
+['pl_anklunge','Ankle Band Squat to Lunge','Quads','ankle','r','lunge','Lunge forward, then step the other leg out to the side, torso steady.','l','s',[['-','A','a']]],
+['pl_ankplank','Ankle Band Two Point Plank','Core','ankle','r','p_twoplank','From a plank, lift one arm and the opposite leg. Keep your hips level.','c','',[['-','A','a']]],
+['pl_ankkick','Ankle Band Standing Kickback','Glutes','ankle','r','p_hingekick','Hinge to 90 degrees and kick one straight leg back.','l','s',[['-','A','a']]],
+['pl_ankdonkey','Ankle Band Donkey Kick','Glutes','ankle','r','p_donkey','On all fours, knee bent, drive one foot toward the ceiling.','l','s',[['-','A','a']]],
+['pl_ankabd','Ankle Band Lying Abductor Kick','Abductors','ankle','r','p_sidelift','Lie on your side and lift your straight top leg against the band.','l','s',[['-','A','a']]],
+['pl_ankwalk','Ankle Band Lateral Walk','Abductors','ankle','t','p_latwalk','Half squat and take small steps sideways, keeping tension the whole time.','l','s',[['-','A','a']]],
+['pl_ankglute','Ankle Band Glute Kickback','Glutes','ankle','r','p_hipext','Stand on one leg and press the other straight back, squeezing your glute.','l','s',[['-','A','a']]],
+['pl_anksquat','Ankle Band Squat','Glutes','ankle','r','squat','Band around your ankles. Squat while pushing out against it.','l','',[['-','A','a']]],
+// pilates ball
+['pl_ballbridge','Pilates Ball Glute Bridge','Glutes','miniball','r','bridge','Ball between your knees. Squeeze, lift your hips, hold 3 seconds and lower slowly.','lc','',[['B','k']]],
+['pl_ballside','Pilates Ball Side Leg Lift','Adductors','miniball','r','p_sideboth','Lie on your side, ball between your ankles, and lift both legs.','lc','s',[['B','a']]],
+['pl_balltaps','Pilates Ball Toe Taps','Core','miniball','r','p_toetaps','Ball under your hips, legs in tabletop. Alternate tapping your toes to the floor.','c','',[['B','p']]],
+['pl_balldonkey','Pilates Ball Donkey Kick','Glutes','miniball','r','p_donkey','Ball squeezed behind your knee. Lift that leg to hip height and lower.','l','s',[['B','n']]],
+['pl_ballclam','Pilates Ball Clamshell Squeeze','Adductors','miniball','r','p_clam','On your side, knees bent, ball between your thighs. Squeeze and release.','l','s',[['B','k']]],
+['pl_crescent','Pilates Ball Crescent Moons','Core','miniball','r','p_crescent','Ball between your calves, legs up. Trace half circles without your back lifting.','c','',[['B','a']]],
+['pl_ballwall','Pilates Ball Wall Squat','Quads','miniball','r','p_wallball','Ball between your lower back and the wall. Squat, hold two breaths, push up.','l','',[['B','b']]],
+['pl_ballnarrow','Pilates Ball Narrow Squat','Adductors','miniball','r','p_squatf','Ball between your thighs. Squeeze it as you squat with arms forward.','l','',[['B','k']]],
+['pl_ballcrunch','Pilates Ball Crunch','Core','miniball','r','crunch','Ball behind your lower back, hands behind head. Exhale to curl up.','c','',[['B','p']]],
+// mini loop bands
+['pl_loophip','Loop Band Standing Hip Extension','Glutes','loop','r','p_hipext','Band around your ankles, hands on hips. Extend one straight leg back.','l','s',[['-','A','a']]],
+['pl_loopwaist','Loop Band Waist Reach','Core','loop','r','p_waist','Wide stance with the band at your ankles. Bend your torso side to side.','c','w',[['-','A','a']]],
+['pl_loopsquat','Loop Band Squat','Glutes','loop','r','squat','Band around your thighs. Squat with your knees pressing out over your toes.','l','w',[['-','K','k']]],
+['pl_loopknee','Loop Band Seated Leg Raise','Quads','loop','r','p_chairleg','Sit tall with the band around your calves. Straighten one leg to parallel.','l','s',[['-','A','a']]],
+['pl_looparm','Loop Band Seated Arm Raise','Shoulders','loop','r','p_chairarm','Band under your thigh and around your forearm. Raise your arms to shoulder height.','u','',[['-','W','k']]],
+['pl_looplegs','Loop Band Leg Open and Close','Adductors','loop','r','p_openclose','On your back, legs up, band around your feet. Open and close against it.','lc','',[['-','A','a']]],
+['pl_loopbridge','Loop Band Glute Bridge','Glutes','loop','r','bridge','Band around your thighs. Lift your hips and keep your knees pressing out.','l','',[['-','K','k']]],
+['pl_loopclam','Loop Band Clamshell','Abductors','loop','r','p_clam','On your side, knees bent, band at your thighs. Open the top knee, feet together.','l','s',[['-','K','k']]],
+['pl_loopdonkey','Loop Band Donkey Kick','Glutes','loop','r','p_donkey','On all fours with the band looped around one foot. Kick back and up.','l','s',[['-','A','a']]],
+// stretch band
+['pl_strcurl','Stretch Band Elbow Curl','Biceps','strap','r','curl','Stand on the band. Bend and straighten your elbows with still shoulders.','u','',[['-','W','A']]],
+['pl_strapart','Stretch Band Pull Apart','Back','strap','r','p_pullapart','Hold the band at head height, elbows bent. Straighten your arms out wide.','u','w',[['-','W','w']]],
+['pl_strrevcrunch','Stretch Band Reverse Crunch','Core','strap','r','p_revcrunch','Band anchored low and over your feet. Curl your hips up toward your chest.','c','',[['-','A','186,110']]],
+['pl_strlift','Stretch Band Shoulder Lift','Shoulders','strap','r','uprow','Stand on the band and lift your hands to shoulder height, elbows higher.','u','',[['-','W','100,114'],['-','w','100,114']]],
+['pl_strdiag','Stretch Band Diagonal Raise','Shoulders','strap','r','p_diag','Stand on the band and raise your arms out to the upper corners.','u','',[['-','W','100,114'],['-','w','100,114']]],
+['pl_strpress','Stretch Band Shoulder Press','Shoulders','strap','r','p_bandpress','Stand on the band, hands by your ears. Press straight up.','u','',[['-','W','100,114'],['-','w','100,114']]],
+['pl_strchest','Stretch Band Chest Press','Chest','strap','r','standpress','Anchor the band behind you, lunge stance, and press your hands forward.','u','',[['-','W','26,56']]],
+['pl_strsitup','Stretch Band Anchored Crunch','Core','strap','r','crunch','Band anchored overhead. Hold it at your chest and crunch, pulling to your waist.','c','',[['-','W','14,100']]],
+['pl_strrow','Stretch Band Seated Row','Back','strap','r','p_chairrow','Sit facing the anchor. Pull your hands back and squeeze your shoulder blades.','u','',[['-','W','182,52']]],
+// figure 8 band
+['pl_f8down','Figure 8 Overhead Pulldown','Back','fig8','r','p_f8down','Sit cross legged, band overhead. Pull it apart and down to chest level.','u','w',[['-','W','w']]],
+['pl_f8pushpull','Figure 8 Seated Push Pull','Back','fig8','r','p_pushpull','Band taut at chest height. Alternate pushing one arm out and drawing the other back.','u','',[['-','W','w']]],
+['pl_f8lat','Figure 8 Standing Lat Pull','Back','fig8','r','p_latpull','One hand stays high while the other pulls the band diagonally down.','u','s',[['-','W','w']]],
+['pl_f8stretch','Figure 8 Back Stretch','Mobility','fig8','t','p_backstretch','Hold the band behind your back and draw one hand down to stretch the other shoulder.','um','sz',[['-','W','w']]],
+['pl_f8row','Figure 8 Lunge Row','Back','fig8','r','p_lungerow','Hold a lunge and pull the band from your front thigh up to your collarbone.','ul','s',[['-','W','A']]],
+['pl_f8abd','Figure 8 Side Lying Leg Lift','Abductors','fig8','r','p_sidelift','Lie on your side, band around your feet, and lift the top leg up and out.','l','s',[['-','A','a']]],
+// massage ball
+['pl_mbback','Massage Ball Back Release','Mobility','mball','t','foam','Lie on the ball beside your spine and breathe. Move it to each tight spot.','m','z',[['B','b']]],
+['pl_mbglute','Massage Ball Glute Release','Mobility','mball','t','p_mbglute','Sit on the ball under one glute and roll slowly over tender spots.','m','sz',[['B','p']]],
+['pl_mbfoot','Massage Ball Foot Roll','Mobility','mball','t','p_mbfoot','Stand and roll the sole of one foot over the ball.','m','sz',[['B','a']]]
+];
+const PIL_EQ=[['ring','Pilates ring'],['miniball','Pilates ball (small)'],['loop','Mini loop bands'],['ankle','Ankle resistance bands'],['strap','Stretch band (flat)'],['fig8','Figure 8 band'],['mball','Massage ball']];
+const PIL_TERMS=[['Powerhouse','Your deep abs, lower back, hips and glutes. Every move starts here.'],['Neutral spine','The natural curves of your back, with a small space under your lower back.'],['Imprint','Gently tilting your pelvis so your lower back rests toward the mat.'],['C curve','A rounded spine, scooped through the belly, like the letter C.'],['Scoop','Drawing your belly in and up toward your spine without holding your breath.'],['Tabletop','On your back with knees over hips and shins parallel to the floor.'],['Pilates stance','Heels together, toes slightly apart, legs turned out from the hips.'],['Lateral breathing','Breathe wide into your ribs so your abs can stay engaged.'],['Articulate','Move your spine one bone at a time.'],['Chin nod','A small nod that lengthens the back of your neck before you curl up.'],['Peel','Lifting or lowering your spine gradually off the mat.'],['Pulse','Small, quick repeats at the end of a movement.']];
+PILRAW.forEach(([id,name,mus,eq,type,arch,cue,foc,flags,acc])=>EX.push({id,name,mus,eq:eq?eq.split(' '):[],type,pat:['pilates'],cue,pil:1,arch,foc,flags,acc}));
 const EXM=Object.fromEntries(EX.map(e=>[e.id,e]));
 const MUSCLES=['Chest','Back','Shoulders','Biceps','Triceps','Forearms','Quads','Hamstrings','Glutes','Abductors','Adductors','Calves','Core','Lower back','Traps','Full body','Cardio','Boxing','Mobility'];
 const BASE_EQ=[['db','Dumbbells','Free weights'],['bb','Barbell','Free weights'],['ez','EZ curl bar','Free weights'],['trap','Trap / hex bar','Free weights'],['kb','Kettlebells','Free weights'],['plates','Weight plates','Free weights'],['mb','Medicine ball','Free weights'],['sb','Slam ball','Free weights'],['landmine','Landmine','Free weights'],
@@ -592,7 +703,7 @@ const BASE_EQ=[['db','Dumbbells','Free weights'],['bb','Barbell','Free weights']
 ['cable','Cable machine / pulley','Cables & machines'],['latm','Lat pulldown machine','Cables & machines'],['legpress','Leg press','Cables & machines'],['hack','Hack squat','Cables & machines'],['legext','Leg extension','Cables & machines'],['legcurl','Leg curl','Cables & machines'],['chestm','Chest press machine','Cables & machines'],['pecdeck','Pec deck / rear delt machine','Cables & machines'],['shoulderm','Shoulder press machine','Cables & machines'],['calfm','Calf raise machine','Cables & machines'],['abd','Hip abductor / adductor','Cables & machines'],['assist','Assisted pull-up / dip machine','Cables & machines'],['machine','Other machine','Cables & machines'],
 ['tm','Treadmill','Cardio'],['bike','Stationary / air bike','Cardio'],['row','Rowing machine','Cardio'],['ellip','Elliptical','Cardio'],['stair','Stair climber','Cardio'],['rope','Jump rope','Cardio'],
 ['bag','Boxing dummy / heavy bag','Combat'],
-['band','Resistance bands','Accessories'],['trx','Suspension trainer (TRX)','Accessories'],['abwheel','Ab wheel','Accessories'],['ball','Stability ball','Accessories'],['ropes','Battle ropes','Accessories'],['sled','Sled','Accessories'],['foam','Foam roller','Accessories']];
+['band','Resistance bands','Accessories'],['trx','Suspension trainer (TRX)','Accessories'],['abwheel','Ab wheel','Accessories'],['ball','Stability ball','Accessories'],['ropes','Battle ropes','Accessories'],['sled','Sled','Accessories'],['foam','Foam roller','Accessories'],...PIL_EQ.map(e=>[...e,'Pilates'])];
 let EQUIP=BASE_EQ.slice(),EQN=Object.fromEntries(EQUIP.map(e=>[e[0],e[1]]));const EQG=[...new Set(BASE_EQ.map(e=>e[2]))];
 function refreshEquip(){const G=typeof S!=='undefined'&&S.gear?Object.values(S.gear).filter(g=>g&&!g.del&&g.name):[];EQUIP=[...BASE_EQ,...G.map(g=>[g.id,g.name,g.grp||'Accessories'])];EQN=Object.fromEntries(EQUIP.map(e=>[e[0],e[1]]))}
 const MOVES=[['hpush','Chest press','Chest Press','Chest'],['ipush','Incline press','Incline Press','Chest'],['chest','Chest fly','Chest Fly','Chest'],['vpush','Shoulder press','Shoulder Press','Shoulders'],['side','Lateral raise','Lateral Raise','Shoulders'],['rear','Rear delt fly / face pull','Rear Delt Fly','Shoulders'],
@@ -625,7 +736,7 @@ const exById=id=>EXM[id]||(S.exercises[id]&&!S.exercises[id].del?{...S.exercises
 const eqFor=l=>l==='gym'?ST().geq:ST().eq;
 const myEq=()=>{const w=ST().where;if(w==='gym')return ST().geq;if(w==='both'){const u={...ST().eq};for(const k in ST().geq)if(ST().geq[k])u[k]=true;return u}return ST().eq};
 const hasEq=(e,l)=>{const q=effEq(l?eqFor(l):myEq());return e.eq.every(k=>q[k])};
-const fits=(e,m=ST().bw,l)=>hasEq(e,l)&&(e.eq.length>0||m==='hybrid');
+const fits=(e,m=ST().bw,l)=>hasEq(e,l)&&(e.eq.length>0||m==='hybrid'||!!e.pil);
 const allEx=()=>[...EX,...live('exercises').map(x=>({...x,custom:true}))];
 const dist=()=>ST().unit==='lb'?'mi':'km';
 
@@ -1152,6 +1263,7 @@ const ARCH={
  sledpush:{a:{t:130,ua:100,fa:100,th:40,sh:-12,th2:-30,sh2:-60},b:{t:130,ua:100,fa:100,th:-30,sh:-60,th2:40,sh2:-12},an:'hip',ax:86,ay:G-38,props:['sled']},
 };
 function archOf(x){
+  if(x.arch)return x.arch;
   const n=x.name.toLowerCase().replace(/[-–—]/g,' '),id=x.id,ty=x.type,eq=x.eq;
   if(ty==='c'){if(eq.includes('tm'))return 'treadmill';if(eq.includes('bike'))return 'bike';if(eq.includes('row'))return 'rower';if(eq.includes('rope'))return 'jacks';if(eq.includes('stair'))return 'stepup';return 'run'}
   if(ty==='x'||x.mus==='Boxing')return /rope/.test(n)?'jacks':'punch';
@@ -1229,7 +1341,8 @@ function propSvg(sp,o){
     if(pr==='bike')out.push(CI([70,100],16,'none','var(--mut)')+CI([138,100],16,'none','var(--mut)')+L([70,100],[92,76],'var(--mut)',3)+L([92,76],[138,100],'var(--mut)',3)+L([92,76],[126,64],'var(--mut)',3)+L([126,64],[124,52],'var(--mut)',4)+L([86,74],[100,74],'var(--ink)',4)+CI([104,96],4,'var(--mut)'));
     if(pr==='rower')out.push(L([40,G-2],[176,G-2],'var(--mut)',4)+L([166,G-2],[160,G-22],'var(--mut)',4)+`<rect x="168" y="${G-30}" width="14" height="30" rx="3" fill="var(--line)"/>`);
     if(pr==='plateF')out.push(`<rect x="152" y="${G-22}" width="6" height="22" fill="var(--mut)"/>`);
-    if(pr==='roller')out.push(CI([o.S[0],o.S[1]+8],7,'var(--line)'));
+    if(pr==='wallBall')out.push(`<rect x="${(o.H[0]-21).toFixed(1)}" y="20" width="6" height="${G-20}" fill="var(--line)"/>`);
+    if(pr==='roller'&&!sp.acc)out.push(CI([o.S[0],o.S[1]+8],7,'var(--line)'));
   }
   if(sp.pul&&sp.tool==='cable')out.push(`<rect x="${sp.pul[0]>150?180:sp.pul[0]<50?14:sp.pul[0]-8}" y="4" width="8" height="${G-4}" rx="2" fill="var(--line)"/>`);
   if(sp.bag)out.push(`<rect x="150" y="34" width="24" height="${G-40}" rx="10" fill="var(--line)"/>`+CI([162,30],9,'var(--line)')+`<rect x="146" y="${G-8}" width="32" height="8" rx="3" fill="var(--mut)"/>`);
@@ -1263,20 +1376,22 @@ function figSvg(sp,p){
     s+=L(o.H,o.K,I_)+L(o.K,o.A,I_)+L(o.A,ad(o.A,90,5),I_,4)+L(o.H,o.S,I_,6)+L(o.S,o.E,I_)+L(o.E,o.W,I_);
   }
   s+=CI(o.hd,7.5,I_);
-  s+=toolSvg(sp,o);
+  s+=toolSvg(sp,o)+(sp.acc?accSvg(sp,o):'');
   return s;
 }
 const SPECS={};
 function specOf(x){
   if(SPECS[x.id])return SPECS[x.id];
-  const a=archOf(x),A=ARCH[a]||ARCH.curl;const tool=toolOf(x);
+  const a=archOf(x),A=ARCH[a]||ARCH.curl;const tool=x.pil?(x.eq.includes('db')?'db':''):toolOf(x);
   const fill=o=>{['ua','fa','th','sh'].forEach(k=>{if(o[k+'2']==null)o[k+'2']=o[k]});return o};const sp={...A,tool,arch:a,v:A.v||'s',a:fill({...S0,...A.both,...A.a}),b:fill({...S0,...A.both,...A.b})};
   if(A.tool)sp.tool2=A.tool;
   if(A.noTool)sp.tool='';
+  if(x.pil){sp.acc=x.acc;sp.noCable=1;delete sp.pul;if(!sp.tool)sp.tool2=''}
   if(tool==='band'&&['ohp','curl','frontraise','uprow','shrug','ohext'].includes(a))sp.pul=[sp.v==='f'?100:108,G-1];
   if(x.type==='x'&&x.eq.includes('bag'))sp.bag=true;
   if(tool==='bar'&&(a==='squat'||a==='lunge'||a==='split'||a==='calf'||a==='hinge'&&/good morning/i.test(x.name))){sp.barAt='S';['a','b'].forEach(k=>{sp[k].ua=-60;sp[k].fa=172})}
   if(tool==='bar'&&sp.v==='s'&&['curl','ohp','thruster','row','deadlift','hinge','shrug','frontraise'].includes(a))sp.v=sp.v;
+  if(a==='p_wallball')sp.props=['wallBall'];
   if((tool==='cable'||tool==='band')&&!sp.pul)sp.pul=[175,60];
   if(a==='pulldown'&&tool!=='cable'&&tool!=='band')sp.tool='bar';
   if(a==='pulldown'){sp.tool='cable'}
@@ -1581,6 +1696,7 @@ function vWorkouts(){
   ${ap?`<div class="pgh"><div class="sp"><b>${esc(ap.name)}</b><span>Edits here update your program</span></div><button class="btn sm" data-a="progEdit" data-id="${ap.id}">${I('edit',16)} Edit</button><button class="btn sm pgd" data-a="progMenu" data-id="${ap.id}" aria-label="Program options">${I('dots',18)}</button></div><div class="list">${progTpls(ap).map(([t,tag])=>tplCard(t,tag)).join('')}<button class="btn full" data-a="progAdd">${I('plus')} Add a workout to this program</button></div>`
    :`<div class="card"><p class="sm" style="margin:0 0 10px">You don't have a program yet. Build one and its workouts show up here, ready to view and edit.</p><button class="btn pri sm" data-a="gen">${I('spark',16)} Build my program</button></div>`}`:''}
   <div class="sec"><h2>My templates</h2></div>${mine.length?`<div class="list">${mine.map(t=>tplCard(t)).join('')}</div>`:newOpts('Rather go at your own pace? Make your own workouts and start them whenever you like.')}
+  ${pilBlock()}
   ${startersBlock()}
   ${others.length?`<div class="sec"><h2>Other programs</h2></div>${others.map(p=>`<div class="sec" style="margin-top:8px"><h3 class="sp" style="margin:0">${esc(p.name)}</h3><button class="btn sm" data-a="progMenu" data-id="${p.id}">${I('dots',18)}</button></div><div class="list">${progTpls(p).map(([t,tag])=>tplCard(t,tag)).join('')}</div>`).join('')}`:''}</div>`;
 }
@@ -1642,17 +1758,17 @@ function lineChart(svg,pts,unit){
   draw();const ro=new ResizeObserver(draw);ro.observe(svg);
 }
 function drawCharts(){if(progEx){lineChart($('#chEx'),exStats(progEx).pts,ST().unit)}lineChart($('#chBw'),live('body').sort((a,b)=>a.ts-b.ts).map(b=>({x:b.ts,y:b.v})),ST().unit)}
-let exQ='',exMus='',exMine=true,exEq='',exCust=false;
+let exQ='',exMus='',exMine=true,exEq='',exCust=false,exPil=false;
 const srchN=v=>String(v||'').toLowerCase().replace(/[-–—_/.,()'’]/g,' ').replace(/\s+/g,' ').trim();
 const srchHit=(txt,q)=>{const a=srchN(txt),b=srchN(q);return !b||a.includes(b)||a.replace(/ /g,'').includes(b.replace(/ /g,''))};
 function exList(sel,mode){
   const q=exQ.toLowerCase();
-  const L=allEx().filter(x=>(exCust||!exMine||fits(x))&&(!exEq||x.eq.includes(exEq)||(exEq==='none'&&!x.eq.length))&&(!exMus||x.mus===exMus)&&(!exCust||x.custom)&&(!q||srchHit(x.name,q)||srchHit(x.mus,q))).sort((a,b)=>a.name.localeCompare(b.name));
+  const L=allEx().filter(x=>(exCust||exPil||!exMine||fits(x))&&(!exPil||x.pil)&&(!exEq||x.eq.includes(exEq)||(exEq==='none'&&!x.eq.length))&&(!exMus||x.mus===exMus)&&(!exCust||x.custom)&&(!q||srchHit(x.name,q)||srchHit(x.mus,q)||x.pil&&srchHit('pilates '+x.name,q))).sort((a,b)=>a.name.localeCompare(b.name));
   if(!L.length){const hid=exMine&&!exCust?allEx().filter(x=>!fits(x)&&(!exEq||x.eq.includes(exEq)||(exEq==='none'&&!x.eq.length))&&(!exMus||x.mus===exMus)&&(!q||srchHit(x.name,q)||srchHit(x.mus,q))).length:0;
     return hid?`<div class="empty">No matches with your equipment.<br><button class="btn sm" style="margin-top:10px" data-a="exMine">Show ${hid} match${hid>1?'es':''} that need other equipment</button></div>`:'<div class="empty">No matches. Try another filter or add a custom exercise.</div>'}
   return L.map(x=>`<button class="exi${sel&&sel.includes(x.id)?' sel':''}" data-a="${mode}" data-id="${esc(x.id)}"><span class="ico">${thumb(x)}</span><span class="sp"><b>${esc(x.name)}</b><div class="xs mut">${esc(x.mus)} · ${esc(eqText(x))}${x.custom?' · Custom':''}${sticky(x.id)?' · 📌':''}</div></span>${mode==='exInfo'&&x.custom?`<span class="exinf exdel" data-a="delEx" data-id="${esc(x.id)}" role="button" aria-label="${esc('Delete '+x.name)}">${I('trash',20)}</span>`:''}${mode==='pickEx'?`<span class="exinf" data-a="exInfo" data-id="${esc(x.id)}" role="button" aria-label="${esc('How to do '+x.name)}">${I('info',20)}</span><span class="cb">`+I('check',16)+'</span>':''}</button>`).join('');
 }
-function exFilters(){return `<div class="search"><input class="in" type="search" data-f="exQ" value="${esc(exQ)}" placeholder="Search ${allEx().length} exercises"><select class="in" data-f="exEq" style="margin-top:10px" aria-label="Filter by equipment"><option value="">Any equipment</option><option value="none"${exEq==='none'?' selected':''}>Bodyweight (no equipment)</option>${EQG.map(g=>`<optgroup label="${g}">${EQUIP.filter(e=>e[2]===g).map(e=>`<option value="${e[0]}"${exEq===e[0]?' selected':''}>${esc(e[1])}${ST().eq[e[0]]?' ✓':''}</option>`).join('')}</optgroup>`).join('')}</select><div class="chips" style="margin-top:10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px"><button class="chip" data-a="exMine" aria-pressed="${exMine}" style="flex:none">${ST().where==='gym'?'Gym equipment':ST().where==='both'?'Available':'My equipment'}</button>${live('exercises').length?`<button class="chip" data-a="exCust" aria-pressed="${exCust}" style="flex:none">My custom (${live('exercises').length})</button>`:''}<button class="chip" data-a="exMus" data-id="" aria-pressed="${!exMus}" style="flex:none">All</button>${MUSCLES.map(m=>`<button class="chip" data-a="exMus" data-id="${m}" aria-pressed="${exMus===m}" style="flex:none">${m}</button>`).join('')}</div></div>`}
+function exFilters(){return `<div class="search"><input class="in" type="search" data-f="exQ" value="${esc(exQ)}" placeholder="Search ${allEx().length} exercises"><select class="in" data-f="exEq" style="margin-top:10px" aria-label="Filter by equipment"><option value="">Any equipment</option><option value="none"${exEq==='none'?' selected':''}>Bodyweight (no equipment)</option>${EQG.map(g=>`<optgroup label="${g}">${EQUIP.filter(e=>e[2]===g).map(e=>`<option value="${e[0]}"${exEq===e[0]?' selected':''}>${esc(e[1])}${ST().eq[e[0]]?' ✓':''}</option>`).join('')}</optgroup>`).join('')}</select><div class="chips" style="margin-top:10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px"><button class="chip" data-a="exMine" aria-pressed="${exMine}" style="flex:none">${ST().where==='gym'?'Gym equipment':ST().where==='both'?'Available':'My equipment'}</button>${live('exercises').length?`<button class="chip" data-a="exCust" aria-pressed="${exCust}" style="flex:none">My custom (${live('exercises').length})</button>`:''}<button class="chip" data-a="exPil" aria-pressed="${exPil}" style="flex:none">Pilates</button><button class="chip" data-a="exMus" data-id="" aria-pressed="${!exMus}" style="flex:none">All</button>${MUSCLES.map(m=>`<button class="chip" data-a="exMus" data-id="${m}" aria-pressed="${exMus===m}" style="flex:none">${m}</button>`).join('')}</div></div>`}
 function vExercises(){return `<div class="wrap"><div class="sec" style="margin-top:28px"><h1 class="sp">Exercises</h1><button class="btn sm" data-a="newEx">${I('plus',18)} Custom</button></div>${exFilters()}<div class="exl" id="exl">${exList(null,'exInfo')}</div></div>`}
 
 /* ---------- sheets ---------- */
@@ -1684,7 +1800,7 @@ function picker({multi=true,title='Add exercises',onPick,mus=''}){
   const upd=()=>{$('#pkgo',d).textContent=(multi?'Add':'Choose')+(sel.length?` (${sel.length})`:'');$('#pkgo',d).disabled=!sel.length};upd();d._upd=upd;
   $('#pkgo',d).onclick=()=>{if(!sel.length)return;closeSheet();onPick(sel.slice())};
 }
-function refreshExLists(){const t=top_();if(t&&t.el._pick){$('#pkl',t.el).innerHTML=exList(t.el._pick.sel,'pickEx');t.el.querySelectorAll('.search .chip').forEach(c=>{const a=c.dataset.a;c.setAttribute('aria-pressed',a==='exMine'?exMine:a==='exCust'?exCust:(c.dataset.id||'')===exMus)})}else{const l=$('#exl');if(l){l.innerHTML=exList(null,'exInfo');document.querySelectorAll('#main .search .chip').forEach(c=>{const a=c.dataset.a;c.setAttribute('aria-pressed',a==='exMine'?exMine:a==='exCust'?exCust:(c.dataset.id||'')===exMus)})}}}
+function refreshExLists(){const t=top_();if(t&&t.el._pick){$('#pkl',t.el).innerHTML=exList(t.el._pick.sel,'pickEx');t.el.querySelectorAll('.search .chip').forEach(c=>{const a=c.dataset.a;c.setAttribute('aria-pressed',a==='exMine'?exMine:a==='exCust'?exCust:a==='exPil'?exPil:(c.dataset.id||'')===exMus)})}else{const l=$('#exl');if(l){l.innerHTML=exList(null,'exInfo');document.querySelectorAll('#main .search .chip').forEach(c=>{const a=c.dataset.a;c.setAttribute('aria-pressed',a==='exMine'?exMine:a==='exCust'?exCust:a==='exPil'?exPil:(c.dataset.id||'')===exMus)})}}}
 
 /* template editor */
 function tplSum(T){const mus=musOf(T);const sets=T.ex.reduce((a,e)=>a+(+e.n||3),0);
@@ -1741,7 +1857,7 @@ function toCircuit(T){const R=Math.max(2,Math.min(5,Math.round(T.ex.reduce((a,e)
 function fromCircuit(T){const R=T.circ.rounds;T.ex=T.ex.map(e=>{const x=exById(e.ex);const o={ex:e.ex,n:R,rest:60};
   if(x.type==='c'||x.type==='x')o.lo=Math.max(1,Math.round((e.m==='t'?e.sec:120)/60));else if(x.type==='t'||x.type==='wt'){o.lo=e.m==='t'?e.sec:30;o.hi=o.lo}else{o.lo=e.m==='r'?e.lo:10;o.hi=o.lo+2}return o});T.circ=false;return T}
 // seconds for one rep-based exercise: about 3 s a rep
-const cWork=e=>e.m==='t'?(e.sec||40):Math.max(20,(e.lo||10)*3);
+const cWork=e=>e.m==='t'?(e.sec||40):Math.max(20,EXM[e.ex]&&EXM[e.ex].pil?(e.lo||10)*(e.note==='10 each side'?10:5):(e.lo||10)*3);
 function cSecs(T){const c=T.circ,n=T.ex.length;if(!n)return 0;const w=T.ex.reduce((a,e)=>a+cWork(e),0);return c.rounds*w+c.rounds*(n-1)*(c.rest||0)+(c.rounds-1)*(c.rrest||c.rest||0)}
 function cSum(T){const c=T.circ,s=cSecs(T);return `<div class="tvs"><div><b>${T.ex.length}</b><span>exercises</span></div><div><b>${c.rounds}</b><span>round${c.rounds===1?'':'s'}</span></div><div><b>~${Math.max(T.ex.length?1:0,Math.round(s/60))}</b><span>min</span></div></div>`}
 const cInfo=c=>`${c.rounds} round${c.rounds===1?'':'s'} · ${c.rest?secTxt(c.rest)+' rest between exercises':'no rest between exercises'}${c.rounds>1?` · ${c.rrest?secTxt(c.rrest):'no'} rest between rounds`:''}`;
@@ -1835,6 +1951,146 @@ function migrateCirc(){live('programs').forEach(p=>{let pool=null;(p.extra||[]).
   // only when it still looks like the generated workout, so your own edits are never overwritten
   const x=pool.find(z=>z.name===t.name&&z.circ);const ok=x&&t.ex.length<=7&&t.ex.every(e=>x.ex.some(z=>z.ex===e.ex)||['plank','wcrunch','dead_bug','russian','side_bend','burpee','man_maker','suitcase','side_plank'].includes(e.ex));
   if(ok)put('templates',{...t,ex:x.ex,circ:x.circ})})})}
+
+
+/* poses for the Pilates figures (angles: 0 down, 90 right, 180 up) */
+(()=>{const SUP={an:'hip',ax:104,ay:G-5},PRO={an:'hip',ax:92,ay:G-5},SIDE={an:'hip',ax:92,ay:G-7},FLOOR={an:'hip',ax:92,ay:G-5},CHAIR={an:'hip',ax:96,ay:96,props:['seat']},FOOT={an:'foot'};
+const lie={t:-90,ua:-93,fa:-93,ua2:88,fa2:88,th:90,sh:90,th2:90,sh2:90};
+const P=(base,a,b,more)=>({...base,a,b,...more});
+Object.assign(ARCH,{
+ p_rolldown:P(FLOOR,{t:178,ua:92,fa:92,th:135,sh:25},{t:232,ua:92,fa:92,th:135,sh:25}),
+ p_hundred:P(SUP,{t:-112,ua:80,fa:80,th:180,sh:90},{t:-112,ua:96,fa:96,th:180,sh:90}),
+ p_rollup:P(SUP,{t:270,ua:268,fa:268,th:90,sh:90},{t:132,ua:92,fa:92,th:90,sh:90},{ax:96}),
+ p_neckpull:P(SUP,{t:270,ua:250,fa:100,th:90,sh:90},{t:140,ua:200,fa:40,th:90,sh:90},{ax:96}),
+ p_legcircle:P(SUP,{t:-90,ua:84,fa:84,th:152,sh:152,th2:91,sh2:91},{t:-90,ua:84,fa:84,th:188,sh:188,th2:91,sh2:91}),
+ p_rolling:P(FLOOR,{t:212,ua:75,fa:40,th:150,sh:15},{t:262,ua:100,fa:70,th:195,sh:60}),
+ p_sls:P(SUP,{t:-115,ua:120,fa:85,th:190,sh:70,th2:112,sh2:112},{t:-115,ua:120,fa:85,th:112,sh:112,th2:190,sh2:70}),
+ p_dls:P(SUP,{t:-115,ua:125,fa:90,th:192,sh:70},{t:-115,ua:228,fa:228,th:122,sh:122}),
+ p_scissor:P(SUP,{t:-115,ua:125,fa:135,th:192,sh:192,th2:104,sh2:104},{t:-115,ua:125,fa:135,th:104,sh:104,th2:192,sh2:192}),
+ p_lowerlift:P(SUP,{t:-105,ua:130,fa:262,th:182,sh:182},{t:-105,ua:130,fa:262,th:122,sh:122}),
+ p_criss:P(SUP,{t:-118,ua:135,fa:258,th:190,sh:75,th2:108,sh2:108},{t:-124,ua:135,fa:258,th:108,sh:108,th2:190,sh2:75}),
+ p_rocker:P(FLOOR,{t:212,ua:105,fa:105,th:135,sh:135},{t:262,ua:140,fa:140,th:185,sh:185}),
+ p_cork:P(SUP,{t:-90,ua:84,fa:84,th:165,sh:165},{t:-90,ua:84,fa:84,th:200,sh:200}),
+ p_jack:{a:{t:-90,ua:89,fa:89,th:180,sh:180},b:{t:-70,ua:89,fa:89,th:208,sh:196},an:'S',ax:66,ay:G-10},
+ p_teaser:P(SUP,{t:262,ua:268,fa:268,th:105,sh:105},{t:224,ua:122,fa:122,th:135,sh:135}),
+ p_spinefwd:P(FLOOR,{t:180,ua:90,fa:90,th:90,sh:90},{t:132,ua:90,fa:90,th:90,sh:90},{ax:80}),
+ p_saw:P(FLOOR,{t:180,ua:90,fa:90,ua2:-90,fa2:-90,th:90,sh:90},{t:135,ua:75,fa:75,ua2:-60,fa2:-60,th:90,sh:90},{ax:80}),
+ p_twist:P(FLOOR,{t:180,ua:90,fa:90,ua2:-90,fa2:-90,th:90,sh:90},{t:180,ua:-80,fa:-80,ua2:80,fa2:80,th:90,sh:90},{ax:80}),
+ p_swan:P(PRO,{t:92,ua:94,fa:92,th:-90,sh:-90},{t:128,ua:14,fa:74,th:-90,sh:-90}),
+ p_ringswan:P(PRO,{t:93,ua:92,fa:92,th:-90,sh:-90},{t:116,ua:80,fa:95,th:-90,sh:-90}),
+ p_swandive:P(PRO,{t:122,ua:-60,fa:-60,th:-90,sh:-90},{t:95,ua:110,fa:110,th:-112,sh:-112}),
+ p_slk:P(PRO,{t:118,ua:2,fa:90,th:-90,sh:-90,th2:-90,sh2:-90},{t:118,ua:2,fa:90,th:-90,sh:-190,th2:-90,sh2:-90}),
+ p_dlk:P(PRO,{t:92,ua:-75,fa:-110,th:-90,sh:-190},{t:112,ua:-88,fa:-88,th:-96,sh:-96}),
+ p_swim:P(PRO,{t:102,ua:112,fa:112,ua2:88,fa2:88,th:-90,sh:-90,th2:-106,sh2:-106},{t:102,ua:88,fa:88,ua2:112,fa2:112,th:-106,sh:-106,th2:-90,sh2:-90}),
+ p_sbridge:{a:{t:-68,th:112,sh:-8,ua:70,fa:80,th2:110,sh2:110},b:{t:-68,th:112,sh:-8,ua:70,fa:80,th2:172,sh2:172},an:'foot',ax:132},
+ p_sidekick:P(SIDE,{...lie,th:66,sh:66},{...lie,th:122,sh:122}),
+ p_sidecircle:P(SIDE,{...lie,th:100,sh:100},{...lie,th:118,sh:118}),
+ p_sidelift:P(SIDE,{...lie},{...lie,th:126,sh:126}),
+ p_sideboth:P(SIDE,{...lie},{...lie,th:110,sh:110,th2:104,sh2:104}),
+ p_clam:P(SIDE,{...lie,th:135,sh:55,th2:135,sh2:55},{...lie,th:164,sh:70,th2:132,sh2:55}),
+ p_lpf:{a:{t:104,ua:0,fa:0,th:-76,sh:-76},b:{t:104,ua:0,fa:0,th:-108,sh:-108,th2:-76,sh2:-76},an:'hand',ax:140,ay:G-1},
+ p_lpb:{a:{t:-112,ua:0,fa:0,th:68,sh:68},b:{t:-112,ua:0,fa:0,th:125,sh:125,th2:68,sh2:68},an:'hand',ax:60,ay:G-1},
+ p_twoplank:{a:{t:100,ua:0,fa:0,ua2:0,fa2:0,th:-80,sh:-80,th2:-80,sh2:-80},b:{t:100,ua:0,fa:0,ua2:100,fa2:100,th:-106,sh:-106,th2:-80,sh2:-80},an:'hand',ax:140,ay:G-1},
+ p_mermaid:{v:'f',a:{t:180,th:78,sh:-82,ua:172,fa:180,ua2:35,fa2:10},b:{t:158,th:78,sh:-82,ua:200,fa:215,ua2:20,fa2:5},an:'hip',ax:100,ay:G-8},
+ p_armcircle:{v:'f',a:{ua:82,fa:82},b:{ua:104,fa:104},an:'foot'},
+ p_hugtree:{v:'f',a:{ua:88,fa:92},b:{ua:45,fa:-70},an:'foot'},
+ p_chestexp:P(FOOT,{ua:55,fa:55},{ua:-32,fa:-32}),
+ p_squatf:P(FOOT,{ua:88,fa:92},{t:150,th:95,sh:-25,ua:88,fa:92}),
+ p_oversquat:P(FOOT,{ua:60,fa:90},{t:158,th:95,sh:-25,ua:165,fa:170}),
+ p_chest:{v:'f',a:{ua:52,fa:-70},b:{ua:34,fa:-88},an:'foot'},
+ p_sidepress:{v:'f',a:{ua:46,fa:-30,ua2:40,fa2:-40},b:{ua:24,fa:-28,ua2:40,fa2:-40},an:'foot'},
+ p_ringbridge:{},
+ p_sitsqueeze:P(FLOOR,{t:215,ua:-35,fa:-25,th:138,sh:25,th2:122,sh2:40},{t:215,ua:-35,fa:-25,th:132,sh:30,th2:130,sh2:32}),
+ p_standside:{v:'f',a:{ua:42,fa:-45,th:4,sh:4},b:{ua:42,fa:-45,th:46,sh:46,th2:3,sh2:3},an:'foot'},
+ p_latwalk:{v:'f',a:{ua:22,fa:-80,th:20,sh:4},b:{ua:22,fa:-80,th:38,sh:16,th2:20,sh2:4},an:'foot'},
+ p_hingekick:{a:{t:102,ua:0,fa:0,th:0,sh:0,th2:0,sh2:0},b:{t:102,ua:0,fa:0,th:-88,sh:-88,th2:0,sh2:0},an:'foot2',ax:100},
+ p_hipext:{a:{ua:-35,fa:40,th:0,sh:0,th2:0,sh2:0},b:{t:170,ua:-35,fa:40,th:-42,sh:-42,th2:0,sh2:0},an:'foot2',ax:100},
+ p_donkey:{a:{t:110,ua:0,fa:0,th:0,sh:-90,th2:0,sh2:-90},b:{t:110,ua:0,fa:0,th:-96,sh:-178,th2:0,sh2:-90},an:'hand',ax:128,ay:G-2},
+ p_toetaps:P(SUP,{t:-90,ua:84,fa:84,th:180,sh:90,th2:180,sh2:90},{t:-90,ua:84,fa:84,th:128,sh:40,th2:180,sh2:90},{ay:G-12}),
+ p_crescent:P(SUP,{t:-90,ua:84,fa:84,th:150,sh:150},{t:-90,ua:84,fa:84,th:192,sh:192}),
+ p_wallball:P(FOOT,{t:180,th:16,sh:-10,ua:90,fa:90},{t:180,th:88,sh:0,ua:90,fa:90},{ax:112,props:['wallBall']}),
+ p_waist:{v:'f',a:{t:162,th:22,sh:22,ua:120,fa:130,ua2:30,fa2:30},b:{t:198,th:22,sh:22,ua:30,fa:30,ua2:120,fa2:130},an:'foot'},
+ p_chairleg:P(CHAIR,{th:90,sh:0,ua:30,fa:70,th2:90,sh2:0},{th:92,sh:88,ua:30,fa:70,th2:90,sh2:0}),
+ p_chairarm:P(CHAIR,{th:90,sh:0,ua:30,fa:75},{th:90,sh:0,ua:90,fa:90}),
+ p_chairrow:P(CHAIR,{th:90,sh:0,ua:95,fa:95},{th:90,sh:0,ua:-35,fa:110}),
+ p_openclose:P(SUP,{t:-90,ua:84,fa:84,th:176,sh:176,th2:184,sh2:184},{t:-90,ua:84,fa:84,th:148,sh:148,th2:212,sh2:212}),
+ p_revcrunch:P(SUP,{t:-90,ua:84,fa:84,th:150,sh:90},{t:-90,ua:84,fa:84,th:215,sh:120}),
+ p_pullapart:{v:'f',a:{ua:95,fa:185},b:{ua:92,fa:92},an:'foot'},
+ p_diag:{v:'f',a:{ua:14,fa:-14},b:{ua:135,fa:140},an:'foot'},
+ p_bandpress:{v:'f',a:{ua:75,fa:185},b:{ua:168,fa:180},an:'foot'},
+ p_f8down:{v:'f',a:{th:80,sh:-84,ua:152,fa:168},b:{th:80,sh:-84,ua:98,fa:170},an:'hip',ax:100,ay:G-8},
+ p_pushpull:{v:'f',a:{th:80,sh:-84,ua:90,fa:90,ua2:80,fa2:215},b:{th:80,sh:-84,ua:80,fa:215,ua2:90,fa2:90},an:'hip',ax:100,ay:G-8},
+ p_latpull:{v:'f',a:{ua:158,fa:168,ua2:150,fa2:170},b:{ua:158,fa:168,ua2:42,fa2:42},an:'foot'},
+ p_backstretch:{v:'f',a:{ua:150,fa:-25,ua2:25,fa2:-40},b:{ua:158,fa:-20,ua2:14,fa2:-20},an:'foot'},
+ p_lungerow:P(FOOT,{th:55,sh:-4,th2:-35,sh2:-55,ua:20,fa:35},{th:55,sh:-4,th2:-35,sh2:-55,ua:-35,fa:135}),
+ p_mbglute:P(FLOOR,{t:205,ua:-30,fa:-20,th:135,sh:20},{t:214,ua:-32,fa:-24,th:126,sh:32},{ay:G-12}),
+ p_mbfoot:P(FOOT,{th:14,sh:-6,th2:0,sh2:0,ua:4,fa:4},{th:28,sh:2,th2:0,sh2:0,ua:4,fa:4},{an:'foot2'})
+});delete ARCH.p_ringbridge})();
+// ring, ball and bands drawn on a Pilates figure
+function accSvg(sp,o){const f=sp.v==='f',A='var(--acc)';
+  const pt={W:f?o.wR:o.W,w:f?o.wL:o.W2,K:f?o.kR:o.K,k:f?o.kL:o.K2,A:f?o.aR:o.A,a:f?o.aL:o.A2};
+  const get=n=>pt[n]||n.split(',').map(Number);const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  return (sp.acc||[]).map(([t,a,b])=>{
+    if(t==='-')return L(get(a),get(b),A,2.5);
+    let c=a==='h'?mid(pt.W,pt.w):a==='k'?mid(pt.K,pt.k):a==='a'?mid(pt.A,pt.a):a==='s'?mid(pt.W,o.hR||o.H):a==='n'?mid(o.K,o.A):a==='b'?[o.H[0]+(o.S[0]-o.H[0])*.3-7,o.H[1]+(o.S[1]-o.H[1])*.3]:[o.H[0],o.H[1]+8];
+    if(a==='b'&&sp.arch==='foam')c=[o.S[0]+6,o.S[1]+8];
+    return t==='R'?CI(c,9,'none',A):`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="7.5" fill="${A}" opacity=".85"/>`}).join('')}
+
+/* Pilates class builder */
+const PIL_FOCUS={full:'Full body',c:'Core',l:'Glutes & thighs',u:'Arms & back'};
+const PIL_NAME={full:'Pilates Flow',c:'Pilates Core',l:'Pilates Lower Body',u:'Pilates Arms and Back'};
+const PIL_KIT=['ring','miniball','loop','ankle','strap','fig8','mball','db'];
+const pilList=()=>EX.filter(x=>x.pil);
+function pilOwned(){const q=effEq(myEq());return PIL_KIT.filter(k=>q[k])}
+function pilItem(x,style,work){const side=x.flags.includes('s');const timed=style==='t'||x.type==='t';
+  return timed?{ex:x.id,m:'t',sec:work,lo:10,n:1,...(side?{note:'Switch sides halfway'}:{})}:{ex:x.id,m:'r',lo:10,sec:work,n:1,...(side?{note:'10 each side'}:{})}}
+function pilSeq(n){let a=n+1;return ()=>(a=(a*48271)%2147483647)/2147483647}
+function pilBuild(o){const kit=o.kit,work=o.len>=30?60:45,rest=o.style==='t'?10:15,rnd=pilSeq(o.v*7919+o.len*31+o.focus.charCodeAt(0));
+  const ok=x=>x.eq.every(k=>kit.includes(k));const shuf=a=>a.map(x=>[rnd(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+  const inF=x=>o.focus==='full'||x.foc.includes(o.focus);const hard=['pl_jackknife','pl_swandive','pl_openrocker','pl_neckpull','pl_corkscrew','pl_teaser'];
+  const pool=pilList().filter(x=>ok(x)&&(o.level==='adv'||!hard.includes(x.id))&&x.mus!=='Mobility');
+  const total=Math.max(6,Math.round(o.len*60/(o.style==='r'?75:work+rest)));
+  const nW=o.len<=15?2:3,nZ=o.len<=15?2:3;
+  const warm=shuf(pool.filter(x=>x.flags.includes('w')&&!x.eq.length)).slice(0,nW);
+  const cool=shuf(pilList().filter(x=>ok(x)&&x.flags.includes('z')&&!warm.includes(x))).sort((a,b)=>(b.eq.length?1:0)-(a.eq.length?1:0)).slice(0,nZ);
+  const used=new Set([...warm,...cool].map(x=>x.id));const groups=['',...kit].filter(k=>pool.some(x=>(x.eq[0]||'')===k&&inF(x)));
+  const lanes=groups.map(k=>shuf(pool.filter(x=>(x.eq[0]||'')===k&&inF(x)&&!used.has(x.id))));
+  const main=[];const need=total-warm.length-cool.length;
+  for(let i=0;main.length<need&&lanes.some(l=>l.length);i++){const l=lanes[i%lanes.length];if(l.length){const x=l.shift();main.push(x);used.add(x.id)}}
+  if(main.length<need)shuf(pool.filter(x=>!used.has(x.id))).slice(0,need-main.length).forEach(x=>main.push(x));
+  // keep each accessory together so there is less swapping mid class
+  main.sort((a,b)=>groups.indexOf(a.eq[0]||'')-groups.indexOf(b.eq[0]||''));
+  const T={name:PIL_NAME[o.focus],ex:[...warm,...main,...cool].map(x=>pilItem(x,o.style,work)),circ:{rounds:1,rest,rrest:60},note:'',loc:'home'};
+  // not enough different moves to fill a long class: go through it twice
+  if(cSecs(T)<o.len*60*.6){T.circ.rounds=2;T.ex.forEach(e=>e.n=2)}
+  return T}
+const PIL_CLASSES=[['mat','Mat Pilates Basics','Just a mat',['pl_rolldown','pl_hundred','pl_rollup','pl_legcircle','pl_rolling','pl_singleleg','pl_doubleleg','pl_spinefwd','pl_swan','pl_shoulderbridge','pl_sidekick','pl_swimming','pl_mermaid']],
+ ['ring','Pilates Ring Class','Ring',['pl_rolldown','pl_ringchest','pl_ringsqpress','pl_ringthigh','pl_ringside','pl_ringbridge','pl_ringswan','pl_ringsideleg','pl_ringsqueeze','pl_ringhundred','pl_spinefwd']],
+ ['ball','Pilates Ball Class','Small ball',['pl_hundred','pl_ballbridge','pl_balltaps','pl_ballcrunch','pl_crescent','pl_ballside','pl_ballclam','pl_balldonkey','pl_ballnarrow','pl_ballwall','pl_mermaid']],
+ ['band','Booty Band Pilates','Mini loop bands',['pl_loopwaist','pl_loopsquat','pl_loophip','pl_loopbridge','pl_loopclam','pl_loopdonkey','pl_looplegs','pl_shoulderbridge','pl_spinefwd']]];
+function pilClass(id){const c=PIL_CLASSES.find(c=>c[0]===id);if(!c)return null;return {name:c[1],ex:c[3].map(i=>pilItem(EXM[i],'t',45)),circ:{rounds:1,rest:10,rrest:0},note:'',loc:'home'}}
+const pilRows=T=>`<div class="list">${T.ex.map((e,k)=>{const x=exById(e.ex);return `<button class="row card" data-a="exInfo" data-id="${e.ex}" style="padding:10px 12px;gap:12px;width:100%;text-align:left"><span class="ico">${thumb(x)}</span><span class="sp"><b>${esc(x.name)}</b><span class="xs mut" style="display:block">${esc(cTxt(e))}${e.note?' · '+esc(e.note):''}${x.eq.length?' · '+esc(eqText(x)):''}</span></span></button>`}).join('')}</div>`;
+function pilSave(T){const names=new Set(live('templates').map(x=>x.name));let nm=T.name;for(let k=2;names.has(nm);k++)nm=T.name+' '+k;const t={...clone(T),id:nid(),name:nm};put('templates',t);return S.templates[t.id]}
+const pilFoot=()=>`<button class="btn" id="plsave">Save</button><button class="btn pri" id="plgo">${I('play',18)} Start</button>`;
+function pilWire(d,get){$('#plsave',d).onclick=()=>{const T=get();if(!T.ex.length)return;const t=pilSave(T);closeAllSheets();location.hash='workouts';tab='workouts';render();toast(`“${t.name}” saved to My templates`)};
+  $('#plgo',d).onclick=()=>{const T=get();if(!T.ex.length)return;if(S.active){toast('Finish or discard your current workout first');return}startFrom(pilSave(T))}}
+function pilPreview(id){const T=pilClass(id);const miss=[...new Set(T.ex.flatMap(e=>exById(e.ex).eq))].filter(k=>!effEq(myEq())[k]);
+  const d=sheet(T.name,`<div class="tvh">${cSum(T)}</div>${miss.length?`<p class="sm" style="color:var(--acc)">Needs ${esc(miss.map(k=>(EQN[k]||k).toLowerCase()).join(', '))}</p>`:''}<p class="xs mut">Tap a move to see how to do it.</p>${pilRows(T)}`,pilFoot(),{tall:true});pilWire(d,()=>T)}
+function pilGen(){const o={kit:pilOwned(),focus:'full',len:20,style:'t',level:'std',v:0};let T;
+  const chips=(k,opts)=>`<div class="chips">${opts.map(([v,l])=>`<button class="chip" data-a="plSet" data-k="${k}" data-v="${v}" aria-pressed="${String(o[k])===String(v)}">${l}</button>`).join('')}</div>`;
+  const body=()=>{T=pilBuild(o);return `<div class="field" style="margin-top:0"><span>What do you have?</span><div class="chips">${PIL_KIT.map(k=>`<button class="chip" data-a="plKit" data-v="${k}" aria-pressed="${o.kit.includes(k)}">${k==='db'?'Light weights':esc(EQN[k])}</button>`).join('')}</div><span class="xs mut" style="font-weight:400">A mat is all you need. Tick anything else you own and it gets mixed in.</span></div>
+  <div class="field"><span>Focus</span>${chips('focus',Object.entries(PIL_FOCUS))}</div>
+  <div class="field"><span>Length</span>${chips('len',[[10,'10 min'],[15,'15'],[20,'20'],[30,'30'],[45,'45']])}</div>
+  <div class="field"><span>Style</span>${chips('style',[['t','Flow (timed)'],['r','Count reps']])}</div>
+  <div class="field"><span>Level</span>${chips('level',[['std','Beginner to intermediate'],['adv','Include advanced']])}</div>
+  <div class="sec" style="margin-top:18px"><h2>${esc(T.name)}</h2><span class="sm mut">${T.ex.length} moves · ~${estMin(T)} min</span></div>${pilRows(T)}`};
+  const d=sheet('Build a Pilates class',body(),`<button class="btn" id="plsh">${I('swap',18)} Shuffle</button>${pilFoot()}`,{tall:true});
+  d._pil={o,re:()=>{const sb=$('.sb',d),y=sb.scrollTop;sb.innerHTML=body();sb.scrollTop=y}};
+  $('#plsh',d).onclick=()=>{o.v++;d._pil.re()};pilWire(d,()=>T)}
+function pilTerms(){sheet('Pilates terms',`<div class="list">${PIL_TERMS.map(([t,x])=>`<div class="card" style="padding:12px 14px"><b>${t}</b><p class="sm mut" style="margin:4px 0 0">${x}</p></div>`).join('')}</div>`,null,{tall:true})}
+function pilBlock(){return `<div class="sec"><h2>Pilates</h2><button class="btn sm ghost" data-a="plTerms">Terms</button></div>
+  <div class="card nopts"><button class="nopt pri" data-a="plGen"><span class="noi">${I('spark',20)}</span><span class="sp"><b>Build a Pilates class</b><span>Uses your ring, ball, bands and weights</span></span>${I('chev',18)}</button></div>
+  <div class="plg">${PIL_CLASSES.map(([id,n,d,ids])=>`<button class="plc" data-a="plClass" data-id="${id}"><span class="ico">${thumb(EXM[ids[id==='mat'?1:2]])}</span><b>${n}</b><span>${d} · ~${estMin(pilClass(id))} min</span></button>`).join('')}</div>`}
 
 /* generator */
 function wdNote(o){const n=o.wd.length,r=maxRun(o.wd),sp=o.split==='auto'?autoSplit(o.days):o.split;
@@ -2145,7 +2401,7 @@ const A={
  tplEdit:(b)=>{const t=S.templates[b.dataset.id];if(!t)return;closeSheet();tplEditor(t,{onSave:T=>{toast('Template saved');tplView(S.templates[T.id])}})},
  terInfo:(b)=>{const ed=top_().el._tpl;ed.sync();exInfo(ed.T.ex[+b.closest('.ter').dataset.k].ex)},
  pickEx:(b)=>{const t=top_();const p=t.el._pick;const id=b.dataset.id;if(!p.multi){p.sel.length=0;p.sel.push(id);closeSheet();p.onPick([id]);return}const k=p.sel.indexOf(id);if(k>=0)p.sel.splice(k,1);else p.sel.push(id);b.classList.toggle('sel');t.el._upd()},
- exMine:()=>{exMine=!exMine;refreshExLists()},exCust:()=>{exCust=!exCust;refreshExLists()},exMus:(b)=>{exMus=b.dataset.id;refreshExLists()},
+ exMine:()=>{exMine=!exMine;refreshExLists()},exCust:()=>{exCust=!exCust;refreshExLists()},exPil:()=>{exPil=!exPil;refreshExLists()},exMus:(b)=>{exMus=b.dataset.id;refreshExLists()},
  vidAdd:(b)=>vidAdd(b.dataset.id),vidDel:(b)=>{const id=b.dataset.id;const L=[...vidsFor(id)];const v=L.splice(+b.dataset.k,1)[0];put('vids',{id,list:L});reInfo(id);toast('Video removed',()=>{const M=[...vidsFor(id)];M.splice(+b.dataset.k,0,v);put('vids',{id,list:M});reInfo(id)})},
  gearNew:(b)=>gearEditor(null,b.dataset.l),gearEdit:(b)=>{const g=S.gear[b.dataset.id];if(g&&!g.del)gearEditor(g,b.dataset.l)},
  gTog:(b)=>{const X=b.closest('.sheet')._gear;const L=X[b.dataset.k];const k=b.dataset.id;const i=L.indexOf(k);if(i>=0)L.splice(i,1);else L.push(k);b.setAttribute('aria-pressed',i<0)},
@@ -2163,7 +2419,7 @@ const A={
     while(top_()&&top_().el._info===id)closeSheet();const t=top_();if(t&&t.el._tpl){t.el._tpl.sync();t.el._tpl.T.ex=t.el._tpl.T.ex.filter(e=>e.ex!==id);t.el._tpl.re()}
     refreshExLists();if(!t)render();toast(`“${x.name}” deleted`)})},
  wDetail:(b)=>wDetail(b.dataset.id),
- newTpl:()=>menu('New template',[{label:'Start from scratch',icon:'plus',run:()=>tplEditor(null)},{label:'Create a circuit',icon:'timer',run:()=>circEditor(null)},{label:'Generate one from my equipment',icon:'spark',run:()=>tplGen()}]),
+ newTpl:()=>menu('New template',[{label:'Start from scratch',icon:'plus',run:()=>tplEditor(null)},{label:'Create a circuit',icon:'timer',run:()=>circEditor(null)},{label:'Build a Pilates class',icon:'spark',run:()=>pilGen()},{label:'Generate one from my equipment',icon:'spark',run:()=>tplGen()}]),
  tplMenu:(b)=>{const t=S.templates[b.dataset.id];const p=progOf(t.id),ap=activeProg();const k=p?p.days.indexOf(primOf(p,t.id)):-1;
   const pm=PM();const mv=d=>{const P=S.programs[p.id];const L=[...P.days];const j=k+d;if(j<0||j>=L.length)return;[L[k],L[j]]=[L[j],L[k]];put('programs',{...P,days:L});render()};
   menu(t.name,[{label:'Start workout',icon:'play',run:()=>startFrom(t,t.pid)},{label:'View details',icon:'tpl',run:()=>tplView(t)},{label:'Edit',icon:'edit',run:()=>tplEditor(t)},
@@ -2177,6 +2433,9 @@ const A={
  tplView:(b)=>{const t=S.templates[b.dataset.id];if(t&&!t.del)tplView(t)},
  progEdit:(b)=>progEdit(b.dataset.id),
  newCirc:()=>circEditor(null),
+ plGen:()=>pilGen(),plTerms:()=>pilTerms(),plClass:(b)=>pilPreview(b.dataset.id),
+ plSet:(b)=>{const p=top_()?.el._pil;if(!p)return;const k=b.dataset.k,v=b.dataset.v;p.o[k]=k==='len'?+v:v;p.re()},
+ plKit:(b)=>{const p=top_()?.el._pil;if(!p)return;const k=b.dataset.v,on=!p.o.kit.includes(k);p.o.kit=on?[...p.o.kit,k]:p.o.kit.filter(q=>q!==k);setSettings({eq:{...ST().eq,[k]:on}});p.re()},
  circToProg:(b)=>{const t=S.templates[b.dataset.id],ap=activeProg();if(!t||!ap)return;addAsk(t,ap)},
  ceR:(b)=>{const o=top_()?.el._ce;if(!o)return;const c=o.T.circ;c.rounds=Math.max(1,Math.min(20,c.rounds+ +b.dataset.v));o.draw()},
  ceS:(b)=>{const o=top_()?.el._ce;if(!o)return;o.T.circ[b.dataset.k]=+b.dataset.v;o.draw()},
@@ -2267,7 +2526,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rEnd)tick
 /* ---------- updates ---------- */
 // Home Screen apps on iPhone often resume instead of reloading, so check for a newer version
 // whenever the app comes back to the front, and offer a one-tap refresh.
-const WHATSNEW=['Adding a workout to your program now asks how: as a training day in your rotation, or as a cardio or extra session you can start any day from Home. Cardio and circuits default to extras, so they never push back your lifting days.','Circuits you add to your program now show on Home under “Circuits & extras”, ready to start any day. They don\'t move your lifting days. On rest days, the Home screen offers your circuit too.','Your own circuits also appear in Quick start on Home. Tap Start to go, or + to add one to your program.','New: circuits. Each exercise runs for a set time or number of reps, back to back, round after round. Tap + Template → Create a circuit, add your moves, and set the time or reps for each one plus your rest.','Circuit mode takes over the screen while you train: the move, a how-to demo, your notes and a big timer. Timed moves move on by themselves with beeps, and for reps you tap Done. It keeps your screen awake and saves everything to your history.','Your program\'s cardio now includes circuits matched to your equipment, like Bodyweight HIIT and Conditioning Circuit. Add or change them in Edit program.','Edit your program any time: tap Edit next to your program name. Rename it, change your days, and turn deload weeks on or off, all in one place.','Add cardio whenever you like. In Edit program, pick how many cardio sessions you want each week and RepRoom adds workouts that match your equipment: treadmill, bike, rower, punching bag, jump rope, dumbbells, or bodyweight. They don\'t push back your lifting days.','New cardio finisher: switch it on to end every lifting workout with a short bit of cardio that suits your equipment.','Search finds exercises however you type them: “pull up”, “pullup” and “pull-up” all find Pull Up. Exercise names no longer use hyphens. If “My equipment” is hiding a match, RepRoom offers to show it.','Deleting custom exercises is easier. Tap “My custom” in Exercises to see them all, then tap the trash icon, or use Delete at the top of the exercise. If a workout uses it, RepRoom tells you and removes it from that workout too.','Reorder exercises the easy way: in the template editor, tap Reorder and drag exercises by the ≡ handle.','Workouts open to a quick summary: exercises, sets, time and the muscles you\'ll hit. Tap any exercise for its how-to, your targets, last time and a tip on when to go up in weight. Use the arrows to flip through the whole workout.','A more visual template editor. Every exercise shows its moving how-to demo with a short form cue, so you know exactly what it is. Tap the demo for the full how-to. A summary at the top updates as you edit.','When you add exercises, tap the ⓘ next to any of them to see how it\'s done before you add it.'];
+const WHATSNEW=['Pilates is here. On Workouts, tap Build a Pilates class, tick what you own (ring, small ball, bands, light weights, or just a mat), pick a focus and length, and start it in circuit mode.','Over 90 Pilates moves are built in, from The Hundred and Roll Up to ring, ball and band work, each with a how-to demo. Find them with the Pilates chip in Exercises, and tap Terms on Workouts for what words like imprint or tabletop mean.','Four ready-made classes: Mat Basics, Ring, Ball and Booty Band. Your Pilates gear is now in Settings under Equipment.','Adding a workout to your program now asks how: as a training day in your rotation, or as a cardio or extra session you can start any day from Home. Cardio and circuits default to extras, so they never push back your lifting days.','Circuits you add to your program now show on Home under “Circuits & extras”, ready to start any day. They don\'t move your lifting days. On rest days, the Home screen offers your circuit too.','Your own circuits also appear in Quick start on Home. Tap Start to go, or + to add one to your program.','New: circuits. Each exercise runs for a set time or number of reps, back to back, round after round. Tap + Template → Create a circuit, add your moves, and set the time or reps for each one plus your rest.','Circuit mode takes over the screen while you train: the move, a how-to demo, your notes and a big timer. Timed moves move on by themselves with beeps, and for reps you tap Done. It keeps your screen awake and saves everything to your history.','Your program\'s cardio now includes circuits matched to your equipment, like Bodyweight HIIT and Conditioning Circuit. Add or change them in Edit program.','Edit your program any time: tap Edit next to your program name. Rename it, change your days, and turn deload weeks on or off, all in one place.','Add cardio whenever you like. In Edit program, pick how many cardio sessions you want each week and RepRoom adds workouts that match your equipment: treadmill, bike, rower, punching bag, jump rope, dumbbells, or bodyweight. They don\'t push back your lifting days.','New cardio finisher: switch it on to end every lifting workout with a short bit of cardio that suits your equipment.','Search finds exercises however you type them: “pull up”, “pullup” and “pull-up” all find Pull Up. Exercise names no longer use hyphens. If “My equipment” is hiding a match, RepRoom offers to show it.','Deleting custom exercises is easier. Tap “My custom” in Exercises to see them all, then tap the trash icon, or use Delete at the top of the exercise. If a workout uses it, RepRoom tells you and removes it from that workout too.','Reorder exercises the easy way: in the template editor, tap Reorder and drag exercises by the ≡ handle.','Workouts open to a quick summary: exercises, sets, time and the muscles you\'ll hit. Tap any exercise for its how-to, your targets, last time and a tip on when to go up in weight. Use the arrows to flip through the whole workout.','A more visual template editor. Every exercise shows its moving how-to demo with a short form cue, so you know exactly what it is. Tap the demo for the full how-to. A summary at the top updates as you edit.','When you add exercises, tap the ⓘ next to any of them to see how it\'s done before you add it.'];
 let updAt=0,updShown=false;
 async function checkUpdate(force){if(updShown||!navigator.onLine||location.protocol!=='https:'&&!force)return;if(!force&&Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('./index.html?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV)showUpdate(m[1])}catch(e){}}
@@ -2278,7 +2537,7 @@ function showUpdate(v){if(updShown)return;updShown=true;const el=document.create
 function whatsNew(){const k='rr_seenV',seen=localStorage.getItem(k);localStorage.setItem(k,APPV);if(seen===APPV||!ST().onb||!WHATSNEW.length||S.active)return;
   const d=sheet(`What's new`,`<p class="xs mut" style="margin-top:0">Version ${esc(APPV)}</p><ul style="padding-left:20px;margin:8px 0;display:grid;gap:10px">${WHATSNEW.map(x=>`<li class="sm">${esc(x)}</li>`).join('')}</ul>`,`<button class="btn pri" id="wnok" style="flex:1">Got it</button>`);$('#wnok',d).onclick=()=>closeSheet()}
 setTimeout(()=>checkUpdate(),4000);setInterval(()=>{if(!document.hidden)checkUpdate()},30*60000);
-window.__hi={cTxt,live,doneW,genProgram,exById,allEx,STARTERS,get S(){return S},get sync(){return sync},get fdb(){return fdb},checkUpdate,whatsNew,archOf,specOf,figSvg,lerp,SPECS,PHOTO};
+window.__hi={pilBuild,pilClass,thumb,ARCH,cTxt,live,doneW,genProgram,exById,allEx,STARTERS,get S(){return S},get sync(){return sync},get fdb(){return fdb},checkUpdate,whatsNew,archOf,specOf,figSvg,lerp,SPECS,PHOTO};
 (async()=>{await loadState();route();renderActive();afterLoad();bootSync();setTimeout(()=>{if(!stack.length)whatsNew()},1200)})();
 if('serviceWorker' in navigator&&location.protocol==='https:'){const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW)checkUpdate(true)})}
 }
