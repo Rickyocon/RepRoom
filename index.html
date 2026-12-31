@@ -166,6 +166,7 @@ nav.tabs a[aria-current=page]{color:var(--acc)}
 .exi .cb{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center}
 .exi.sel .cb{background:var(--acc);border-color:var(--acc);color:#fff}
 .extabs{display:flex;gap:4px;margin-top:10px;padding:4px;border-radius:14px;background:var(--card2)}.extabs button{flex:1 1 auto;padding:8px 2px;border:0;border-radius:10px;background:none;color:var(--mut);font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}.extabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mixl{display:grid;gap:8px}.mixr{display:grid;grid-template-columns:52px 1fr 1fr;gap:8px;align-items:center}.mixr b{font-size:14px}.mixr .in{width:100%}
 .exsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.exsel.one{grid-template-columns:1fr}.exsel select{width:100%;text-overflow:ellipsis}
 .exonly{display:flex;align-items:center;gap:10px;margin-top:8px;padding:2px 2px 0;font-size:13px;color:var(--mut)}.exonly span{flex:1}
 .exonly input{appearance:none;-webkit-appearance:none;width:42px;height:25px;margin:0;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer}.exonly input::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}.exonly input:checked{background:var(--acc)}.exonly input:checked::after{transform:translateX(17px)}
@@ -280,7 +281,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.27 · Dec 31';
+const APPV='2.28 · Dec 31';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -732,6 +733,28 @@ const PILRAW=[
 ];
 const PIL_EQ=[['ring','Pilates ring'],['miniball','Pilates ball (small)'],['loop','Mini loop bands'],['ankle','Ankle resistance bands'],['strap','Stretch band (flat)'],['fig8','Figure 8 band'],['mball','Massage ball']];
 const PIL_TERMS=[['Powerhouse','Your deep abs, lower back, hips and glutes. Every move starts here.'],['Neutral spine','The natural curves of your back, with a small space under your lower back.'],['Imprint','Gently tilting your pelvis so your lower back rests toward the mat.'],['C curve','A rounded spine, scooped through the belly, like the letter C.'],['Scoop','Drawing your belly in and up toward your spine without holding your breath.'],['Tabletop','On your back with knees over hips and shins parallel to the floor.'],['Pilates stance','Heels together, toes slightly apart, legs turned out from the hips.'],['Lateral breathing','Breathe wide into your ribs so your abs can stay engaged.'],['Articulate','Move your spine one bone at a time.'],['Chin nod','A small nod that lengthens the back of your neck before you curl up.'],['Peel','Lifting or lowering your spine gradually off the mat.'],['Pulse','Small, quick repeats at the end of a movement.']];
+// Weighted moves (light dumbbells), so weighted classes aren't just bands and balls.
+PILRAW.push(...[
+['pl_w_sqpress','Weighted Squat to Press','Full body','db','r','ohp','Sit into a small squat, then stand and press both weights overhead.','lu',''],
+['pl_w_squat','Weighted Pilates Squat','Quads','db','r','squat','Weights at your shoulders, abs drawn in, sit back and stand tall.','l',''],
+['pl_w_plie','Weighted Plié Squat','Adductors','db','r','p_squatf','Feet wide and toes out, hold one weight and lower straight down.','l',''],
+['pl_w_lunge','Weighted Reverse Lunge','Quads','db','r','lunge','Weights by your sides, step back and lower with control.','l','s'],
+['pl_w_curtsy','Weighted Curtsy Lunge','Glutes','db','r','lunge','Step one foot behind and across, lower, then press up through the front heel.','l','s'],
+['pl_w_hinge','Weighted Hip Hinge','Hamstrings','db','r','hinge','Soft knees, flat back, slide the weights down your legs and squeeze up.','l',''],
+['pl_w_bridge','Weighted Glute Bridge','Glutes','db','r','bridge','Rest one weight on your hips, peel your spine up and lower slowly.','lc',''],
+['pl_w_kick','Weighted Donkey Kick','Glutes','db','r','p_donkey','On all fours, one light weight held behind the knee, drive your foot up.','l','s'],
+['pl_w_sidelift','Weighted Side Leg Lift','Abductors','db','r','p_sidelift','Lie on your side, rest a light weight on your top thigh and lift.','l','s'],
+['pl_w_calf','Weighted Calf Raise','Calves','db','r','calf','Hold the weights, rise onto the balls of your feet and lower slowly.','l',''],
+['pl_w_press','Pilates Shoulder Press','Shoulders','db','r','ohp','Ribs stacked over hips, press light weights overhead without arching.','u',''],
+['pl_w_lateral','Pilates Lateral Raise','Shoulders','db','r','latraise','Lift straight arms to shoulder height and lower for a slow count of three.','u',''],
+['pl_w_front','Pilates Front Raise','Shoulders','db','r','frontraise','Lift the weights in front to shoulder height, abs drawn in.','u',''],
+['pl_w_row','Pilates Bent Over Row','Back','db','r','row','Hinge forward, pull your elbows past your ribs and squeeze your back.','u',''],
+['pl_w_fly','Pilates Reverse Fly','Shoulders','db','r','reardelt','Hinge forward, open your arms wide and squeeze your shoulder blades.','u',''],
+['pl_w_tricep','Pilates Tricep Kickback','Triceps','db','r','kickback','Elbows high and still, straighten your arms behind you.','u',''],
+['pl_w_floorpress','Pilates Chest Press','Chest','db','r','floor','Lie on your back, knees bent, press the weights up over your chest.','uc',''],
+['pl_w_twist','Weighted Seated Twist','Core','db','r','twist','Sit tall, lean back slightly and rotate one weight side to side.','c',''],
+['pl_w_crunch','Weighted Chest Lift','Core','db','r','crunch','Hold one light weight at your chest and curl your head and shoulders up.','c',''],
+['pl_w_deadbug','Weighted Dead Bug','Core','db','r','deadbug','Weights over your chest, lower the opposite arm and leg without arching.','c','']]);
 PILRAW.forEach(([id,name,mus,eq,type,arch,cue,foc,flags,acc])=>EX.push({id,name,mus,eq:eq?eq.split(' '):[],type,pat:['pilates'],cue,pil:1,arch,foc,flags,acc}));
 // Extra cardio and activities. Pattern 'act' keeps them out of generated strength programs.
 const CARDIORAW=[['cd_run_out','Outdoor Run','','c','run','Easy, steady pace you could talk through.'],
@@ -814,7 +837,7 @@ const eqText=x=>x.eq.length?x.eq.map(q=>EQN[q]||q).join(', '):x.mus==='Cardio'?'
 
 /* ---------- state ---------- */
 const LS='homeiron.v1';
-const DEF={u:0,onb:false,flex:false,unit:'lb',eq:{},dmin:5,dmax:52.5,dstep:2.5,rest:90,goal:'muscle',days:4,split:'auto',len:60,cond:1,sound:true,prog:null,bw:'strict',bwday:0,train:'lift',pil:0,pilLen:20,pilFocus:'mix',rpe:true,restOn:true,sndSilent:false,fill:true,where:null,geq:Object.fromEntries(EQUIP.filter(e=>e[0]!=='bag').map(e=>[e[0],true]))};
+const DEF={u:0,onb:false,flex:false,unit:'lb',eq:{},dmin:5,dmax:52.5,dstep:2.5,rest:90,goal:'muscle',days:4,split:'auto',len:60,cond:1,sound:true,prog:null,bw:'strict',bwday:0,train:'lift',pil:0,pilLen:20,pilW:0,absEnd:0,treadEnd:0,plan:null,pilFocus:'mix',rpe:true,restOn:true,sndSilent:false,fill:true,where:null,geq:Object.fromEntries(EQUIP.filter(e=>e[0]!=='bag').map(e=>[e[0],true]))};
 let S={gear:{},vids:{},settings:{...DEF},templates:{},workouts:{},exercises:{},programs:{},body:{},notes:{},active:null,activeU:0};
 const IDB={db:null,
  open(){return new Promise(res=>{try{const r=indexedDB.open('reproom',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})},
@@ -1075,10 +1098,33 @@ function condPool(loc,bw,force){const XL=loc==='gym'?'gym':'home';const eq=loc==
   const pool=[];for(let k=0;lanes.some(l=>l[k]);k++)lanes.forEach(l=>{if(l[k])pool.push(l[k])});
   pool.forEach(x=>{x.cond=1;x.loc=loc==='mix'?((/Boxing/.test(x.name)&&ST().eq.bag)||(/Treadmill|Easy Run/.test(x.name)&&ST().eq.tm)||(/Circuit|Complex/.test(x.name)&&ST().eq.db)||(/Jump Rope/.test(x.name)&&ST().eq.rope)||(/HIIT|Bodyweight/.test(x.name))?'home':'gym'):XL});
   return pool}
+const MIX_F={upper:'Upper',lower:'Lower',full:'Full Body',push:'Push',pull:'Pull',legs:'Legs'};
+const MIX_LIFT=[['upper','Upper'],['lower','Lower'],['full','Full body'],['push','Push'],['pull','Pull'],['legs','Legs']];
+const MIX_PIL=[['u','Upper body'],['l','Lower body'],['full','Full body'],['c','Core']];
+// A sensible starting week that alternates the two styles.
+const MIX_DEF=[['lift','upper'],['pil','l'],['lift','lower'],['pil','u'],['lift','full'],['pil','c'],['pil','full']];
+const mixPlan=o=>Array.from({length:o.days},(_,i)=>{const p=o.plan&&o.plan[i];return p?{...p}:{t:MIX_DEF[i%7][0],f:MIX_DEF[i%7][1]}});
+function mixCycle(o,cnt){const seen={};return mixPlan(o).filter(p=>p.t==='lift').map(p=>{const k=MIX_F[p.f]||'Full Body',g=DG[k],v=seen[k]=(seen[k]??-1)+1,free=Math.max(0,cnt-g.must.length),R=g.rot,pickR=[];
+  for(let q=0;q<Math.min(free,R.length);q++)pickR.push(R[(v*free+q)%R.length]);return {name:k,v,groups:[...g.must,...pickR],more:R.filter(x=>!pickR.includes(x)),must:g.must,share:pickR}})}
+function mixPilDays(o){const kit=pilOwned(),level=ST().exp==='advanced'?'adv':'std',seen={};
+  return mixPlan(o).filter(p=>p.t==='pil').map(p=>{const v=seen[p.f]=(seen[p.f]??-1)+1;return {...pilBuild({kit,focus:p.f,len:o.pilLen,style:'t',level,v,weighted:o.pilW}),pilAuto:1}})}
+// "Add to every workout": a couple of ab moves and/or a cardio piece at the end.
+function addEnds(T,o,k){const L=T.loc||'home';
+  if(T.circ){const add=[];
+    if(o.abs&&T.name.indexOf('Core')<0){const have=new Set(T.ex.map(e=>e.ex)),kit=pilOwned();const C=pilList().filter(x=>x.mus==='Core'&&!have.has(x.id)&&!PIL_HARD.includes(x.id)&&x.eq.every(q=>kit.includes(q))&&!x.flags.includes('z'));
+      for(let i=0;i<Math.min(3,C.length);i++)add.push({...pilItem(C[(k*3+i)%C.length],'t',45),abs:1})}
+    if(o.tread){const f=finFor(L),c=exById(f.ex).type==='c';add.push({ex:f.ex,m:'t',sec:c?600:180,lo:10,n:1,fin:1})}
+    if(!add.length)return T;const main=Array.from({length:T.circ.rounds},()=>T.ex.map(e=>({...e,n:1}))).flat();return {...T,ex:[...main,...add],circ:{...T.circ,rounds:1}}}
+  const ex=T.ex.filter(e=>!e.abs&&!e.fin);
+  if(o.abs){const used=new Set(ex.map(e=>e.ex));let n=ex.filter(e=>exById(e.ex).mus==='Core').length;
+    for(let i=0;n<2&&i<4;i++){const x=pick(i%2?'core2':'core',k+i,used,o.bw,L)||pick('core',k+i,used,'hybrid',L);if(!x)continue;used.add(x.id);n++;ex.push({ex:x.id,n:3,lo:x.type==='t'?30:10,hi:x.type==='t'?45:15,rest:45,abs:1})}}
+  if(o.tread)ex.push(finFor(L));
+  return {...T,ex}}
+function withEnds(days,o){return o.abs||o.tread?days.map((d,k)=>d.gym?{...addEnds(d,o,k),gym:addEnds(d.gym,o,k)}:addEnds(d,o,k)):days}
 function genProgram(o){
   if(o.train==='pil'){const pool=condPool('home',o.bw),extra=pool.slice(0,o.cond||0);
-    return {days:pilPlan(pilOnlyN(o.days),o.pilFocus,o.pilLen),extra,condPool:pool.length,condN:o.cond||0,rot:true}}
-  const cnt=progCnt(o.len),D=progCycle(o,cnt),sp=o.split==='auto'?autoSplit(o.days):o.split,short=o.len<=45;
+    return {days:withEnds(pilPlan(pilOnlyN(o.days),o.pilFocus,o.pilLen,o.pilW),o),extra,condPool:pool.length,condN:o.cond||0,rot:true}}
+  const cnt=progCnt(o.len),mix=o.train==='mix',D=mix?mixCycle(o,cnt):progCycle(o,cnt),sp=o.split==='auto'?autoSplit(o.days):o.split,short=o.len<=45;
   const days=D.map(({name:nm,groups,v,more,must,share},di)=>{
    const build=(L,m=o.bw)=>{
     const used=new Set(),ex=[];let first=true;
@@ -1111,9 +1157,14 @@ function genProgram(o){
   const pool=condPool(o.loc,o.bw);
   const nC=Math.min(o.cond||0,pool.length);
   for(let k=0;k<nC;k++)extra.push(pool[k]);
-  if(o.pil)extra.push(...pilPlan(pilExtraN(o.pil),o.pilFocus,o.pilLen));
+  if(o.pil&&!mix)extra.push(...pilPlan(pilExtraN(o.pil),o.pilFocus,o.pilLen,o.pilW));
   if(o.bwday)extra.push({loc:'home',name:'Bodyweight Day',ex:[{ex:'bw_squat',n:3,lo:15,hi:25,rest:45},{ex:'pushup',n:3,lo:8,hi:20,rest:60},{ex:'bw_lunge',n:3,lo:10,hi:15,rest:45},{ex:'pike_pu',n:3,lo:6,hi:12,rest:60},{ex:'glute_bridge',n:3,lo:12,hi:15,rest:45},{ex:'jump_sq',n:3,lo:10,hi:15,rest:45},{ex:'dead_bug',n:3,lo:10,hi:12,rest:30},{ex:'plank',n:2,lo:30,hi:60,rest:30}]});
-  return {days,extra,condPool:pool.length,condN:o.cond||0,rot:true};
+  let all=days;
+  if(mix){let l=0,q=0;const P=mixPilDays(o);all=mixPlan(o).map(p=>p.t==='lift'?days[l++]:P[q++]);
+    // repeated names get A, B, C
+    const tot={},seen={};all.forEach(d=>tot[d.name]=(tot[d.name]||0)+1);
+    all=all.map(d=>{if(tot[d.name]<2)return d;const c=' '+'ABCDEFG'[seen[d.name]=(seen[d.name]??-1)+1];const nm=d.name.replace(/( · (Home|Gym))?$/,m=>c+m);return d.gym?{...d,name:nm,gym:{...d.gym,name:d.gym.name.replace(/( · (Home|Gym))?$/,m=>c+m)}}:{...d,name:nm}})}
+  return {days:withEnds(all,o),extra,condPool:pool.length,condN:o.cond||0,rot:true};
 }
 const SCHED={1:'Any day',7:'Every day',2:'Mon · Thu',3:'Mon · Wed · Fri',4:'Mon · Tue · Thu · Fri',5:'Mon · Tue · Wed · Fri · Sat',6:'Mon – Sat'};
 const GOALS={muscle:'Build muscle',strength:'Get stronger',lean:'Lean & conditioned'};
@@ -1834,7 +1885,7 @@ function progEdit(id){const p=S.programs[id];if(!p||p.del)return;const loc=progL
   const body=()=>{const P=S.programs[id];const pl=pool(),n=Math.min(o.cond,pl.length);const f=finFor(loc==='mix'?'home':loc);const nW=progTpls(P).filter(([t])=>!t.cond).length;
     return `<label class="field" style="margin-top:0"><span>Name</span><input class="in" id="pen" value="${esc(o.name)}"></label>
     <div class="card" style="margin:14px 0"><div class="row"><div class="sp"><b>Schedule</b><div class="xs mut">${P.flex?`Flexible · about ${P.per||3} a week`:`${P.per||P.days.length} days a week · ${esc(wdTxt(progWd(P)))}`}</div></div><button class="btn sm" data-a="progDays" data-id="${id}">Change</button></div></div>
-    <div class="card" style="margin:14px 0"><div class="row"><div class="sp"><b>Workouts</b><div class="xs mut">${P.pilOnly?plural(nW,'class'):plural(nW,'lifting workout')} in your rotation</div></div><button class="btn sm" data-a="peWk">Edit workouts</button></div></div>
+    <div class="card" style="margin:14px 0"><div class="row"><div class="sp"><b>Workouts</b><div class="xs mut">${P.pilOnly?plural(nW,'class'):plural(nW,P.mix?'workout':'lifting workout')} in your rotation</div></div><button class="btn sm" data-a="peWk">Edit workouts</button></div></div>
     ${P.pilOnly?'':`<p class="sm" style="margin:18px 0 8px"><b>Pilates classes per week</b></p>${pc('pil',[0,1,2,3,4,5,6,7].map(v=>[v,v||'None']))}`}
     ${P.pilOnly||o.pil?`<p class="sm" style="margin:18px 0 8px"><b>Class length</b></p>${pc('pl',PIL_LENS)}<p class="sm" style="margin:14px 0 8px"><b>Class focus</b></p>${pc('pf',PIL_PF())}<p class="xs mut" style="margin:8px 0 0">Changing these builds new Pilates classes from your gear.</p>`:''}
     <p class="sm" style="margin:18px 0 8px"><b>Cardio sessions per week</b></p><div class="chips">${[0,1,2,3,4,5,6,7].map(v=>`<button class="chip" data-a="peSet" data-k="cond" data-v="${v}" aria-pressed="${o.cond===v}">${v||'None'}</button>`).join('')}</div>
@@ -1855,11 +1906,11 @@ function progEdit(id){const p=S.programs[id];if(!p||p.del)return;const loc=progL
     const other=(P.extra||[]).filter(i=>{const t=S.templates[i];return t&&!t.del&&!t.cond});
     if(o.cond!==(P.condN||0)||keep.length!==have.length||have.some(t=>!used.has(t.id)))msg.push(o.cond?`${o.cond} cardio session${o.cond>1?'s':''} a week`:'Cardio sessions removed');
     // finisher on lifting days
-    if(o.fin!==!!P.fin){liftIds(P).forEach(tid=>{const t=S.templates[tid];if(!t||t.del)return;const ex=t.ex.filter(e=>!e.fin);if(o.fin)ex.push(finFor(t.loc||(loc==='mix'?'home':loc)));put('templates',{...t,ex})});msg.push(o.fin?'Cardio finisher added':'Cardio finisher removed')}
+    if(o.fin!==!!P.fin){liftIds(P).forEach(tid=>{const t=S.templates[tid];if(!t||t.del||t.circ)return;const ex=t.ex.filter(e=>!e.fin);if(o.fin)ex.push(finFor(t.loc||(loc==='mix'?'home':loc)));put('templates',{...t,ex})});msg.push(o.fin?'Cardio finisher added':'Cardio finisher removed')}
     // Pilates: rebuild the classes this program made when the settings change. Classes you added yourself stay.
     const shape=o.pl!==(P.pilLen||ST().pilLen||20)||o.pf!==(P.pilFocus||ST().pilFocus||'mix');let xs=other,days=P.days;
-    if(P.pilOnly){if(shape){const mine=days.filter(i=>S.templates[i]&&S.templates[i].pilAuto);const L=pilPlan(mine.length,o.pf,o.pl);mine.forEach((i,k)=>put('templates',{...S.templates[i],...pilFields(L[k])}));msg.push('New Pilates classes')}}
-    else if(shape||o.pil!==(P.pilN||0)){const auto=other.filter(i=>S.templates[i].pilAuto);const L=o.pil?pilPlan(pilExtraN(o.pil),o.pf,o.pl):[];
+    if(P.pilOnly){if(shape){const mine=days.filter(i=>S.templates[i]&&S.templates[i].pilAuto);const L=pilPlan(mine.length,o.pf,o.pl,P.pilW);mine.forEach((i,k)=>put('templates',{...S.templates[i],...pilFields(addEnds(L[k],{abs:P.abs,tread:o.fin},k))}));msg.push('New Pilates classes')}}
+    else if(shape||o.pil!==(P.pilN||0)){const auto=other.filter(i=>S.templates[i].pilAuto);const L=o.pil?pilPlan(pilExtraN(o.pil),o.pf,o.pl,P.pilW):[];
       const ids=L.map((t,k)=>{const i=auto[k]||nid();put('templates',{...(S.templates[i]||{id:i,pid:id}),...pilFields(t)});return i});
       auto.slice(L.length).forEach(i=>del('templates',i));xs=[...other.filter(i=>!auto.includes(i)),...ids];
       msg.push(o.pil?`${plural(o.pil,'Pilates class')} a week`:'Pilates classes removed')}
@@ -2277,10 +2328,11 @@ function pilOwned(){const q=effEq(myEq()),h=ST().eq||{};return PIL_KIT.filter(k=
 function pilItem(x,style,work){const side=x.flags.includes('s');const timed=style==='t'||x.type==='t';
   return timed?{ex:x.id,m:'t',sec:work,lo:10,n:1,...(side?{note:'Switch sides halfway'}:{})}:{ex:x.id,m:'r',lo:10,sec:work,n:1,...(side?{note:'10 each side'}:{})}}
 function pilSeq(n){let a=n+1;return ()=>(a=(a*48271)%2147483647)/2147483647}
+const PIL_HARD=['pl_jackknife','pl_swandive','pl_openrocker','pl_neckpull','pl_corkscrew','pl_teaser'];
 function pilBuild(o){const kit=o.kit,work=o.len>=30?60:45,rest=o.style==='t'?10:15,rnd=pilSeq(o.v*7919+o.len*31+o.focus.charCodeAt(0));
   const ok=x=>x.eq.every(k=>kit.includes(k));const shuf=a=>a.map(x=>[rnd(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-  const inF=x=>o.focus==='full'||x.foc.includes(o.focus);const hard=['pl_jackknife','pl_swandive','pl_openrocker','pl_neckpull','pl_corkscrew','pl_teaser'];
-  const pool=pilList().filter(x=>ok(x)&&(o.level==='adv'||!hard.includes(x.id))&&x.mus!=='Mobility');
+  const inF=x=>o.focus==='full'||x.foc.includes(o.focus);
+  const pool=pilList().filter(x=>ok(x)&&(o.level==='adv'||!PIL_HARD.includes(x.id))&&x.mus!=='Mobility');
   const total=Math.max(6,Math.round(o.len*60/(o.style==='r'?75:work+rest)));
   const nW=o.len<=15?2:3,nZ=o.len<=15?2:3;
   const warm=shuf(pool.filter(x=>x.flags.includes('w')&&!x.eq.length)).slice(0,nW);
@@ -2290,9 +2342,12 @@ function pilBuild(o){const kit=o.kit,work=o.len>=30?60:45,rest=o.style==='t'?10:
   const main=[];const need=total-warm.length-cool.length;
   for(let i=0;main.length<need&&lanes.some(l=>l.length);i++){const l=lanes[i%lanes.length];if(l.length){const x=l.shift();main.push(x);used.add(x.id)}}
   if(main.length<need)shuf(pool.filter(x=>!used.has(x.id))).slice(0,need-main.length).forEach(x=>main.push(x));
+  // weighted class: most of the main moves use your light weights
+  if(o.weighted&&kit.includes('db')){const heavy=shuf(pool.filter(x=>x.eq[0]==='db'&&inF(x)&&!warm.includes(x)&&!cool.includes(x))).slice(0,Math.ceil(need*.7));
+    const rest_=main.filter(x=>!heavy.includes(x)).slice(0,need-heavy.length);main.length=0;main.push(...heavy,...rest_)}
   // keep each accessory together so there is less swapping mid class
   main.sort((a,b)=>groups.indexOf(a.eq[0]||'')-groups.indexOf(b.eq[0]||''));
-  const T={name:PIL_NAME[o.focus],ex:[...warm,...main,...cool].map(x=>pilItem(x,o.style,work)),circ:{rounds:1,rest,rrest:60},note:'',loc:'home',pil:1};
+  const T={name:(o.weighted&&kit.includes('db')?'Weighted ':'')+PIL_NAME[o.focus],ex:[...warm,...main,...cool].map(x=>pilItem(x,o.style,work)),circ:{rounds:1,rest,rrest:60},note:'',loc:'home',pil:1};
   // not enough different moves to fill a long class: go through it twice
   if(cSecs(T)<o.len*60*.6){T.circ.rounds=2;T.ex.forEach(e=>e.n=2)}
   return T}
@@ -2308,10 +2363,11 @@ function pilWire(d,get){$('#plsave',d).onclick=()=>{const T=get();if(!T.ex.lengt
   $('#plgo',d).onclick=()=>{const T=get();if(!T.ex.length)return;if(S.active){toast('Finish or discard your current workout first');return}startFrom(pilSave(T))}}
 function pilPreview(id){const T=pilClass(id);const miss=[...new Set(T.ex.flatMap(e=>exById(e.ex).eq))].filter(k=>!effEq(myEq())[k]);
   const d=sheet(T.name,`<div class="tvh">${cSum(T)}</div>${miss.length?`<p class="sm" style="color:var(--acc)">Needs ${esc(miss.map(k=>(EQN[k]||k).toLowerCase()).join(', '))}</p>`:''}<p class="xs mut">Tap a move to see how to do it.</p>${pilRows(T)}`,pilFoot(),{tall:true});pilWire(d,()=>T)}
-function pilGen(){const o={kit:pilOwned(),focus:'full',len:20,style:'t',level:'std',v:0};let T;
+function pilGen(){const o={kit:pilOwned(),focus:'full',len:20,style:'t',level:'std',weighted:0,v:0};let T;
   const chips=(k,opts)=>`<div class="chips">${opts.map(([v,l])=>`<button class="chip" data-a="plSet" data-k="${k}" data-v="${v}" aria-pressed="${String(o[k])===String(v)}">${l}</button>`).join('')}</div>`;
   const body=()=>{T=pilBuild(o);return `<div class="field" style="margin-top:0"><span>What do you have?</span><div class="chips">${PIL_KIT.map(k=>`<button class="chip" data-a="plKit" data-v="${k}" aria-pressed="${o.kit.includes(k)}">${k==='db'?'Light weights':esc(EQN[k])}</button>`).join('')}</div><span class="xs mut" style="font-weight:400">A mat is all you need. Tick anything else you own and it gets mixed in.</span></div>
   <div class="field"><span>Focus</span>${chips('focus',Object.entries(PIL_FOCUS))}</div>
+  ${o.kit.includes('db')?`<div class="field"><span>Weights</span>${chips('weighted',[[0,'Mixed in'],[1,'Weighted class']])}</div>`:''}
   <div class="field"><span>Length</span>${chips('len',[[10,'10 min'],[15,'15'],[20,'20'],[30,'30'],[45,'45']])}</div>
   <div class="field"><span>Style</span>${chips('style',[['t','Flow (timed)'],['r','Count reps']])}</div>
   <div class="field"><span>Level</span>${chips('level',[['std','Beginner to intermediate'],['adv','Include advanced']])}</div>
@@ -2323,8 +2379,8 @@ function pilGen(){const o={kit:pilOwned(),focus:'full',len:20,style:'t',level:'s
 const PIL_LENS=[[10,'10 min'],[15,'15'],[20,'20'],[30,'30'],[45,'45']];
 const PIL_PF=()=>[['mix','A mix'],...Object.entries(PIL_FOCUS)];
 const pilOnlyN=days=>Math.max(2,Math.min(4,days)),pilExtraN=per=>Math.min(4,per||0);
-function pilPlan(n,focus,len){const order=focus==='mix'?['full','c','l','u']:[focus],kit=pilOwned(),level=ST().exp==='advanced'?'adv':'std';
-  const L=Array.from({length:n},(_,k)=>({...pilBuild({kit,focus:order[k%order.length],len,style:'t',level,v:k}),pilAuto:1}));
+function pilPlan(n,focus,len,weighted){const order=focus==='mix'?['full','c','l','u']:[focus],kit=pilOwned(),level=ST().exp==='advanced'?'adv':'std';
+  const L=Array.from({length:n},(_,k)=>({...pilBuild({kit,focus:order[k%order.length],len,style:'t',level,v:k,weighted}),pilAuto:1}));
   const seen={},tot={};L.forEach(t=>tot[t.name]=(tot[t.name]||0)+1);L.forEach(t=>{const nm=t.name;if(tot[nm]>1){seen[nm]=(seen[nm]||0)+1;t.name=nm+' '+'ABCDEFG'[seen[nm]-1]}});return L}
 const pilFields=t=>({name:t.name,ex:t.ex,circ:t.circ,loc:'home',pil:1,pilAuto:1});
 function pilTerms(){sheet('Pilates terms',`<div class="list">${PIL_TERMS.map(([t,x])=>`<div class="card" style="padding:12px 14px"><b>${t}</b><p class="sm mut" style="margin:4px 0 0">${x}</p></div>`).join('')}</div>`,null,{tall:true})}
@@ -2342,13 +2398,16 @@ function splitNote(o,pr){const sp=o.split==='auto'?autoSplit(o.days):o.split,f=f
   const seq=pr.rot&&pr.days.length>1?' Order: '+pr.days.map(d=>d.name.replace(/ · (Gym|Home)$/,'')).join(' → ')+', then repeat.':'';
   return `Each muscle gets trained about ${f}× a week.${f<2&&o.days<=4&&sp!=="fb"&&!(o.days===4&&sp==="ul")?` ${o.days===4?"Upper / Lower":"Full body"} would hit everything twice a week, which research suggests grows muscle a bit better.`:''}${seq}`}
 function generator(){
-  const st=ST();const wd0=st.wd&&st.wd.length===st.days?[...st.wd]:defWd(st.days);const o={flex:st.flex?1:0,goal:st.goal,days:st.days,wd:wd0,gwd:(st.gwd||[]).filter(i=>wd0.includes(i)).length?(st.gwd||[]).filter(i=>wd0.includes(i)):defGwd(wd0),split:st.split,len:st.len,cond:st.cond,bw:st.bw||'strict',bwday:st.bwday||0,loc:st.where==='gym'?'gym':st.where==='both'?(st.gloc||'mix'):'home',gd:st.gd||2,train:st.train||'lift',pil:st.pil||0,pilLen:st.pilLen||20,pilFocus:st.pilFocus||'mix'};
+  const st=ST();const wd0=st.wd&&st.wd.length===st.days?[...st.wd]:defWd(st.days);const o={flex:st.flex?1:0,goal:st.goal,days:st.days,wd:wd0,gwd:(st.gwd||[]).filter(i=>wd0.includes(i)).length?(st.gwd||[]).filter(i=>wd0.includes(i)):defGwd(wd0),split:st.split,len:st.len,cond:st.cond,bw:st.bw||'strict',bwday:st.bwday||0,loc:st.where==='gym'?'gym':st.where==='both'?(st.gloc||'mix'):'home',gd:st.gd||2,train:st.train||'lift',pil:st.pil||0,pilLen:st.pilLen||20,pilFocus:st.pilFocus||'mix',pilW:st.pilW||0,abs:st.absEnd||0,tread:st.treadEnd||0,plan:st.plan?st.plan.map(x=>({...x})):[]};
   const chips=(k,opts)=>`<div class="chips">${opts.map(([v,l])=>`<button class="chip" data-g="${k}" data-v="${v}" aria-pressed="${String(o[k])===String(v)}">${l}</button>`).join('')}</div>`;
-  const body=()=>{const po=o.train==='pil',pr=genProgram(o);const gear=pilOwned().map(k=>k==='db'?'light weights':(EQN[k]||k).split(' (')[0].toLowerCase().replace('pilates','Pilates'));
-  const pilQ=`<div class="field"><span>Class length</span>${chips('pilLen',PIL_LENS)}</div><div class="field"><span>Class focus</span>${chips('pilFocus',PIL_PF())}</div>`;
+  const body=()=>{const po=o.train==='pil',mx=o.train==='mix';o.plan=mixPlan({...o,days:Math.max(o.days,o.plan.length)});const pr=genProgram(o);const gear=pilOwned().map(k=>k==='db'?'light weights':(EQN[k]||k).split(' (')[0].toLowerCase().replace('pilates','Pilates'));
+  const wQ=pilOwned().includes('db')?`<div class="field"><span>Weights in class</span>${chips('pilW',[[0,'Mixed in'],[1,'Weighted classes']])}</div>`:`<p class="xs mut" style="margin:-4px 0 12px">Want weighted Pilates? Add dumbbells to your equipment.</p>`;
+  const pilQ=`<div class="field"><span>Class length</span>${chips('pilLen',PIL_LENS)}</div>${mx?'':`<div class="field"><span>Class focus</span>${chips('pilFocus',PIL_PF())}</div>`}${wQ}`;
+  const sel=(i,k,opts,v,l)=>`<select class="in" data-mix="${i}" data-k="${k}" aria-label="${l}">${opts.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`;
+  const planQ=()=>`<div class="field"><span>Your week</span><div class="mixl">${o.plan.slice(0,o.days).map((p,i)=>`<div class="mixr"><b>Day ${i+1}</b>${sel(i,'t',[['lift','Weights'],['pil','Pilates']],p.t,'Day '+(i+1)+' style')}${sel(i,'f',p.t==='pil'?MIX_PIL:MIX_LIFT,p.f,'Day '+(i+1)+' focus')}</div>`).join('')}</div></div>`;
   const gearP=`<p class="xs mut" style="margin:-4px 0 12px">Classes use ${gear.length?'a mat plus your '+esc(gear.join(', ')):'just a mat'}. <button data-a="settings" style="color:var(--blue);font-weight:600;background:none;border:0;padding:0;font-size:inherit">Change equipment</button></p>`;
   const eqL=l=>EQUIP.filter(([k])=>eqFor(l)[k]).map(e=>e[1].split(' (')[0].toLowerCase());const gl=BASE_EQ.filter(([k])=>eqFor('gym')[k]);
-  return `<div class="field" style="margin-top:0"><span>Program type</span>${chips('train',[['lift','Strength training'],['pil','Pilates only']])}</div>${po?gearP:''}${!po&&st.where==='both'?`<div class="field" style="margin-top:0"><span>Where will you train?</span>${chips('loc',[['mix','Mix of both'],['gym','Gym only'],['home','Home only']])}</div>`:''}
+  return `<div class="field" style="margin-top:0"><span>Program type</span>${chips('train',[['lift','Strength'],['pil','Pilates only'],['mix','Strength + Pilates']])}</div>${mx?`<p class="xs mut" style="margin:-4px 0 12px">Choose what each day is.</p>`:''}${po?gearP:''}${!po&&st.where==='both'?`<div class="field" style="margin-top:0"><span>Where will you train?</span>${chips('loc',[['mix','Mix of both'],['gym','Gym only'],['home','Home only']])}</div>`:''}
   ${po?'':`<p class="sm mut" style="margin-top:0">${o.loc==='gym'?`Built from your gym's equipment${gl.length===EQUIP.length-1?' (a full commercial gym)':''}.`:o.loc==='mix'?'Gym days use your gym equipment; home days use only what you own.':`Built only from what you have: ${eqL('home').join(', ')||'nothing selected yet'}.`} <button data-a="settings" style="color:var(--blue);font-weight:600">Change equipment</button></p>
   <div class="field"><span>Exercise style</span>${chips('bw',[['strict','Equipment only'],['hybrid','Equipment + bodyweight']])}<span class="xs mut" style="font-weight:400">${o.bw==='strict'?`Every exercise uses ${o.loc==='gym'?'gym':o.loc==='mix'?'gym or home':'your'} equipment.`+' No push-ups, planks or other bodyweight moves.':'Mixes in bodyweight moves like push-ups, planks and burpees alongside your equipment.'}</span></div>
   <div class="field"><span>Goal</span>${chips('goal',Object.entries(GOALS))}</div>`}
@@ -2357,10 +2416,11 @@ function generator(){
   ${o.flex?'':`<div class="field"><span>Which days?</span><div class="chips wdc">${WDN.map((n,i)=>`<button class="chip" data-g="wd" data-v="${i}" aria-pressed="${o.wd.includes(i)}">${n}</button>`).join('')}</div><span class="xs mut" style="font-weight:400">${wdNote(o)}</span></div>`}
   ${o.loc==='mix'&&o.flex?`<p class="xs mut" style="margin:-4px 0 12px">Every workout comes in a gym version and a home version. RepRoom suggests the one that matches where you trained last time, and you can switch with one tap.</p>`:''}
   ${o.loc==='mix'&&!o.flex?`<div class="field"><span>Which of those are gym days?</span><div class="chips wdc">${o.wd.map(i=>`<button class="chip" data-g="gwd" data-v="${i}" aria-pressed="${o.gwd.includes(i)}">${WDN[i]}</button>`).join('')}</div><span class="xs mut" style="font-weight:400">${o.gwd.length?`Every workout comes in a gym version and a home version. Gym days (${o.gwd.map(i=>WDN[i]).join(', ')}) get the gym version, other days get the home one. The rotation stays in order either way.`:'No gym days picked, so every day uses your home equipment.'}</span></div>`:''}
-  ${po?pilQ:`<div class="field"><span>Split</span>${chips('split',[['auto','Recommended'],['fb','Full body'],['ul','Upper / Lower'],['ppl','Push / Pull / Legs']])}<span class="xs mut" style="font-weight:400">${splitNote(o,pr)}</span></div>
-  <div class="field"><span>Session length</span>${chips('len',[[30,'30 min'],[45,'45'],[60,'60'],[75,'75'],[90,'90'],[120,'120']])}</div>
-  <div class="field"><span>Pilates classes per week</span>${chips('pil',[0,1,2,3,4,5,6,7].map(n=>[n,n?String(n):'None']))}<span class="xs mut" style="font-weight:400">${o.pil?'Extra classes for rest days or after lifting. They don\'t move your lifting days.':'Optional. Add classes alongside your lifting.'}</span></div>
-  ${o.pil?pilQ+gearP:''}`}
+  ${po?pilQ:`${mx?planQ():`<div class="field"><span>Split</span>${chips('split',[['auto','Recommended'],['fb','Full body'],['ul','Upper / Lower'],['ppl','Push / Pull / Legs']])}<span class="xs mut" style="font-weight:400">${splitNote(o,pr)}</span></div>`}
+  <div class="field"><span>${mx?'Weights session length':'Session length'}</span>${chips('len',[[30,'30 min'],[45,'45'],[60,'60'],[75,'75'],[90,'90'],[120,'120']])}</div>
+  ${mx?pilQ+gearP:`<div class="field"><span>Pilates classes per week</span>${chips('pil',[0,1,2,3,4,5,6,7].map(n=>[n,n?String(n):'None']))}<span class="xs mut" style="font-weight:400">${o.pil?'Extra classes for rest days or after lifting. They don\'t move your lifting days.':'Optional. Add classes alongside your lifting.'}</span></div>
+  ${o.pil?pilQ+gearP:''}`}`}
+  <div class="field"><span>Add to every workout</span><div class="chips"><button class="chip" data-g="abs" data-v="${o.abs?0:1}" aria-pressed="${!!o.abs}">Abs</button><button class="chip" data-g="tread" data-v="${o.tread?0:1}" aria-pressed="${!!o.tread}">${eqFor(o.loc==='gym'?'gym':'home').tm?'Treadmill':'Cardio'} finisher</button></div><span class="xs mut" style="font-weight:400">${o.abs||o.tread?`Ends each workout with ${[o.abs?'ab moves':'',o.tread?'10 minutes or so of cardio':''].filter(Boolean).join(' and ')}.`:'Optional. Tap to add.'}</span></div>
   <div class="field"><span>Conditioning sessions per week</span>${chips('cond',[0,1,2,3,4,5,6,7].map(n=>[n,n?String(n):'None']))}<span class="xs mut" style="font-weight:400">${o.cond?`${o.cond} cardio or boxing session${o.cond>1?'s':''} a week, on rest days or after lifting.${pr.condPool<o.cond?` You'll get ${pr.condPool} different workout${pr.condPool>1?'s':''} to rotate through.`:''}`:'No extra cardio. Add some any time.'}${pr.condPool?'':' Add a treadmill, bag, bike or dumbbells to get conditioning workouts.'}</span></div>
   ${po?'':`<div class="field"><span>Optional bodyweight-only workout</span>${chips('bwday',[[0,'No'],[1,'Add one']])}<span class="xs mut" style="font-weight:400">A no-equipment session for travel or busy days. It sits beside your program; it never replaces it.</span></div>`}
   ${activeProg()?`<label class="row card" style="margin-top:14px"><input type="checkbox" id="grep" checked style="width:22px;height:22px"><span class="sp sm">Replace my current program “${esc(activeProg().name)}”. Your workout history stays.</span></label>`:''}
@@ -2369,6 +2429,7 @@ function generator(){
   ${po?'':`<p class="xs mut">How it progresses: rep ranges follow double progression. When every set hits the top of the range, the app tells you to go up in weight next time. Every ${dlEvery()}th week is a lighter deload week so you recover and keep progressing. You can turn that off.</p>`}`};
   const d=sheet('Build a program',body(),`<button class="btn" data-a="closeSheet">Cancel</button><button class="btn pri" id="ggo">Save program</button>`,{tall:true});
   d._gen={o,re:()=>{const sb=$('.sb',d),y=sb.scrollTop;sb.innerHTML=body();sb.scrollTop=y}};
+  d.addEventListener('change',e=>{const i=e.target.dataset.mix;if(i==null)return;const p=o.plan[+i];p[e.target.dataset.k]=e.target.value;if(e.target.dataset.k==='t')p.f=p.t==='pil'?({upper:'u',lower:'l',legs:'l',push:'u',pull:'u'}[p.f]||'full'):({u:'upper',l:'lower',c:'full'}[p.f]||'full');d._gen.re()});
   $('#ggo',d).onclick=()=>{
     saveProgram(o,$('#grep',d)&&$('#grep',d).checked);closeAllSheets();location.hash='home';tab='home';render();toast('Program saved. Your first workout is ready.');
   };
@@ -2378,9 +2439,9 @@ function saveProgram(o,replace){const st=ST(),po=o.train==='pil';if(po)o={...o,l
     const pr=genProgram(o);const pid=nid();const dayIds=[],exIds=[];
     const tw={};pr.days.forEach(dd=>{const id=nid();dayIds.push(id);put('templates',{id,name:dd.name,pid,ex:dd.ex,loc:dd.loc,...(dd.circ?{circ:dd.circ,pil:1,pilAuto:1}:{})});if(dd.gym){const g=nid();tw[id]=g;put('templates',{id:g,name:dd.gym.name,pid,ex:dd.gym.ex,loc:'gym'})}});
     pr.extra.forEach(dd=>{const id=nid();exIds.push(id);put('templates',{id,name:dd.name,pid,ex:dd.ex,loc:dd.loc,...(dd.cond?{cond:1}:{}),...(dd.circ?{circ:dd.circ}:{}),...(dd.pil?{pil:1,pilAuto:1}:{})})});
-    const name=po?`Pilates · ${o.days}-day`:`${GOALS[o.goal]} · ${o.days}-day`+(o.loc==='gym'?' · gym':o.loc==='mix'?' · gym + home':'')+(o.bw==='hybrid'?' · + bodyweight':'')+(o.pil?' · + Pilates':'');
-    const wd=o.wd&&o.wd.length?[...o.wd].sort((a,b)=>a-b):defWd(o.days);const gwd=o.loc==='mix'?(o.flex?[]:(o.gwd||[]).filter(i=>wd.includes(i))):null;put('programs',{id:pid,name,goal:o.goal,per:o.flex?o.days:wd.length,wd,...(o.flex?{flex:true}:{}),...(gwd?{gwd,tw}:{}),loc:o.loc,days:dayIds,extra:exIds,condN:pr.condN&&pr.condPool?pr.condN:0,...(po?{pilOnly:true,noDl:true}:{pilN:o.pil||0}),pilLen:o.pilLen,pilFocus:o.pilFocus,created:Date.now()});
-    setSettings({train:po?'pil':'lift',pil:po?ST().pil:o.pil||0,pilLen:o.pilLen,pilFocus:o.pilFocus,goal:o.goal,days:o.days,wd:o.wd&&o.wd.length?o.wd:defWd(o.days),split:o.split,len:o.len,cond:o.cond,bw:o.bw,bwday:o.bwday,prog:pid,onb:true,flex:!!o.flex,...(o.gwd?{gwd:o.gwd}:{}),...(st.where==='both'?{gloc:o.loc}:{})});
+    const mx=o.train==='mix';const name=po?`Pilates · ${o.days}-day`:mx?`Strength + Pilates · ${o.days}-day`:`${GOALS[o.goal]} · ${o.days}-day`+(o.loc==='gym'?' · gym':o.loc==='mix'?' · gym + home':'')+(o.bw==='hybrid'?' · + bodyweight':'')+(o.pil&&!mx?' · + Pilates':'');
+    const wd=o.wd&&o.wd.length?[...o.wd].sort((a,b)=>a-b):defWd(o.days);const gwd=o.loc==='mix'?(o.flex?[]:(o.gwd||[]).filter(i=>wd.includes(i))):null;put('programs',{id:pid,name,goal:o.goal,per:o.flex?o.days:wd.length,wd,...(o.flex?{flex:true}:{}),...(gwd?{gwd,tw}:{}),loc:o.loc,days:dayIds,extra:exIds,condN:pr.condN&&pr.condPool?pr.condN:0,...(po?{pilOnly:true,noDl:true}:{pilN:mx?0:o.pil||0}),...(mx?{mix:true}:{}),...(o.abs?{abs:true}:{}),...(o.tread?{fin:true}:{}),...(o.pilW?{pilW:true}:{}),pilLen:o.pilLen,pilFocus:o.pilFocus,created:Date.now()});
+    setSettings({train:o.train||'lift',pil:po||mx?ST().pil:o.pil||0,absEnd:o.abs||0,treadEnd:o.tread||0,pilW:o.pilW||0,...(mx?{plan:mixPlan(o)}:{}),pilLen:o.pilLen,pilFocus:o.pilFocus,goal:o.goal,days:o.days,wd:o.wd&&o.wd.length?o.wd:defWd(o.days),split:o.split,len:o.len,cond:o.cond,bw:o.bw,bwday:o.bwday,prog:pid,onb:true,flex:!!o.flex,...(o.gwd?{gwd:o.gwd}:{}),...(st.where==='both'?{gloc:o.loc}:{})});
     return pid}
 
 /* settings / onboarding */
@@ -2785,7 +2846,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rEnd){wak
 /* ---------- updates ---------- */
 // Home Screen apps on iPhone often resume instead of reloading, so check for a newer version
 // whenever the app comes back to the front, and offer a one-tap refresh.
-const WHATSNEW=['Exercises has a Strength tab for lifting and bodyweight training, without the cardio, boxing, mobility and Pilates entries.','Cleaner exercise filters: tabs for All, Strength, Cardio and Pilates, two menus for body part and equipment, and one switch for your own equipment.','60 new cardio options, including outdoor running, walking, swimming, sports, classes, machine workouts and no equipment drills. Tap the Cardio tab in Exercises.','Edit program now has Add a specific session, to hand pick extra cardio from ready-made options or your own templates.','Progress now says you can tap any muscle bar to see the workouts behind it, and each row has an arrow.','Fixed the custom theme color picker closing as soon as you dragged it.','In circuit mode, End now lets you finish and save, discard the workout, or keep going. The Targets screen also explains what reps and RPE do.','Make your own theme: Settings, Appearance, Create your own theme. Pick light or dark, a primary color and a secondary color, and see it change as you tap.','Rest timer sound fixed: the screen now stays on while you rest, and sound recovers after you lock the phone or switch apps. There is a Test sound button in Settings, Workout preferences.','Turn rest timers off for everything in Workout preferences, or for just the current workout with the Rest timers button at the top.','15 new color themes, including True Black, Crimson, Ocean, Black & Gold, Lavender, Mint and Sky. Find them in Settings under Appearance.','In circuit mode and Pilates classes, the button that switches to a regular list is now labelled List, with a tip the first time.','Progress: tap a body part under Sets per muscle to see every movement and set behind the number from the last 7 days.','Progress: the Strength chart now has a By body part view, for one muscle or your whole body, as well as single exercises with their recent sessions.','Pilates now works with programs. In Edit program or Build a program, pick how many Pilates classes you want each week, how long, and what to focus on. They appear on Home without moving your lifting days.','Just want Pilates? Choose Pilates only in Build a program (or Pilates as your goal in setup) and your whole week is classes built from your gear.','The Workouts tab is shorter: tap a section heading to open or close it. RepRoom remembers how you left it.','Pilates is here. On Workouts, tap Build a Pilates class, tick what you own (ring, small ball, bands, light weights, or just a mat), pick a focus and length, and start it in circuit mode.','Over 90 Pilates moves are built in, from The Hundred and Roll Up to ring, ball and band work, each with a how-to demo. Find them on the Pilates tab in Exercises, and tap Terms on Workouts for what words like imprint or tabletop mean.','Four ready-made classes: Mat Basics, Ring, Ball and Booty Band. Your Pilates gear is now in Settings under Equipment.','Adding a workout to your program now asks how: as a training day in your rotation, or as a cardio or extra session you can start any day from Home. Cardio and circuits default to extras, so they never push back your lifting days.','Circuits you add to your program now show on Home under “Circuits & extras”, ready to start any day. They don\'t move your lifting days. On rest days, the Home screen offers your circuit too.','Your own circuits also appear in Quick start on Home. Tap Start to go, or + to add one to your program.','New: circuits. Each exercise runs for a set time or number of reps, back to back, round after round. Tap + Template → Create a circuit, add your moves, and set the time or reps for each one plus your rest.','Circuit mode takes over the screen while you train: the move, a how-to demo, your notes and a big timer. Timed moves move on by themselves with beeps, and for reps you tap Done. It keeps your screen awake and saves everything to your history.','Your program\'s cardio now includes circuits matched to your equipment, like Bodyweight HIIT and Conditioning Circuit. Add or change them in Edit program.','Edit your program any time: tap Edit next to your program name. Rename it, change your days, and turn deload weeks on or off, all in one place.','Add cardio whenever you like. In Edit program, pick how many cardio sessions you want each week and RepRoom adds workouts that match your equipment: treadmill, bike, rower, punching bag, jump rope, dumbbells, or bodyweight. They don\'t push back your lifting days.','New cardio finisher: switch it on to end every lifting workout with a short bit of cardio that suits your equipment.','Search finds exercises however you type them: “pull up”, “pullup” and “pull-up” all find Pull Up. Exercise names no longer use hyphens. If “My equipment” is hiding a match, RepRoom offers to show it.','Deleting custom exercises is easier. Tap “My custom” in Exercises to see them all, then tap the trash icon, or use Delete at the top of the exercise. If a workout uses it, RepRoom tells you and removes it from that workout too.','Reorder exercises the easy way: in the template editor, tap Reorder and drag exercises by the ≡ handle.','Workouts open to a quick summary: exercises, sets, time and the muscles you\'ll hit. Tap any exercise for its how-to, your targets, last time and a tip on when to go up in weight. Use the arrows to flip through the whole workout.','A more visual template editor. Every exercise shows its moving how-to demo with a short form cue, so you know exactly what it is. Tap the demo for the full how-to. A summary at the top updates as you edit.','When you add exercises, tap the ⓘ next to any of them to see how it\'s done before you add it.'];
+const WHATSNEW=['Build a Strength + Pilates week in the program builder: pick the style and focus of each day, add abs or a treadmill finisher to every workout, and choose weighted Pilates classes.','Exercises has a Strength tab for lifting and bodyweight training, without the cardio, boxing, mobility and Pilates entries.','Cleaner exercise filters: tabs for All, Strength, Cardio and Pilates, two menus for body part and equipment, and one switch for your own equipment.','60 new cardio options, including outdoor running, walking, swimming, sports, classes, machine workouts and no equipment drills. Tap the Cardio tab in Exercises.','Edit program now has Add a specific session, to hand pick extra cardio from ready-made options or your own templates.','Progress now says you can tap any muscle bar to see the workouts behind it, and each row has an arrow.','Fixed the custom theme color picker closing as soon as you dragged it.','In circuit mode, End now lets you finish and save, discard the workout, or keep going. The Targets screen also explains what reps and RPE do.','Make your own theme: Settings, Appearance, Create your own theme. Pick light or dark, a primary color and a secondary color, and see it change as you tap.','Rest timer sound fixed: the screen now stays on while you rest, and sound recovers after you lock the phone or switch apps. There is a Test sound button in Settings, Workout preferences.','Turn rest timers off for everything in Workout preferences, or for just the current workout with the Rest timers button at the top.','15 new color themes, including True Black, Crimson, Ocean, Black & Gold, Lavender, Mint and Sky. Find them in Settings under Appearance.','In circuit mode and Pilates classes, the button that switches to a regular list is now labelled List, with a tip the first time.','Progress: tap a body part under Sets per muscle to see every movement and set behind the number from the last 7 days.','Progress: the Strength chart now has a By body part view, for one muscle or your whole body, as well as single exercises with their recent sessions.','Pilates now works with programs. In Edit program or Build a program, pick how many Pilates classes you want each week, how long, and what to focus on. They appear on Home without moving your lifting days.','Just want Pilates? Choose Pilates only in Build a program (or Pilates as your goal in setup) and your whole week is classes built from your gear.','The Workouts tab is shorter: tap a section heading to open or close it. RepRoom remembers how you left it.','Pilates is here. On Workouts, tap Build a Pilates class, tick what you own (ring, small ball, bands, light weights, or just a mat), pick a focus and length, and start it in circuit mode.','Over 90 Pilates moves are built in, from The Hundred and Roll Up to ring, ball and band work, each with a how-to demo. Find them on the Pilates tab in Exercises, and tap Terms on Workouts for what words like imprint or tabletop mean.','Four ready-made classes: Mat Basics, Ring, Ball and Booty Band. Your Pilates gear is now in Settings under Equipment.','Adding a workout to your program now asks how: as a training day in your rotation, or as a cardio or extra session you can start any day from Home. Cardio and circuits default to extras, so they never push back your lifting days.','Circuits you add to your program now show on Home under “Circuits & extras”, ready to start any day. They don\'t move your lifting days. On rest days, the Home screen offers your circuit too.','Your own circuits also appear in Quick start on Home. Tap Start to go, or + to add one to your program.','New: circuits. Each exercise runs for a set time or number of reps, back to back, round after round. Tap + Template → Create a circuit, add your moves, and set the time or reps for each one plus your rest.','Circuit mode takes over the screen while you train: the move, a how-to demo, your notes and a big timer. Timed moves move on by themselves with beeps, and for reps you tap Done. It keeps your screen awake and saves everything to your history.','Your program\'s cardio now includes circuits matched to your equipment, like Bodyweight HIIT and Conditioning Circuit. Add or change them in Edit program.','Edit your program any time: tap Edit next to your program name. Rename it, change your days, and turn deload weeks on or off, all in one place.','Add cardio whenever you like. In Edit program, pick how many cardio sessions you want each week and RepRoom adds workouts that match your equipment: treadmill, bike, rower, punching bag, jump rope, dumbbells, or bodyweight. They don\'t push back your lifting days.','New cardio finisher: switch it on to end every lifting workout with a short bit of cardio that suits your equipment.','Search finds exercises however you type them: “pull up”, “pullup” and “pull-up” all find Pull Up. Exercise names no longer use hyphens. If “My equipment” is hiding a match, RepRoom offers to show it.','Deleting custom exercises is easier. Tap “My custom” in Exercises to see them all, then tap the trash icon, or use Delete at the top of the exercise. If a workout uses it, RepRoom tells you and removes it from that workout too.','Reorder exercises the easy way: in the template editor, tap Reorder and drag exercises by the ≡ handle.','Workouts open to a quick summary: exercises, sets, time and the muscles you\'ll hit. Tap any exercise for its how-to, your targets, last time and a tip on when to go up in weight. Use the arrows to flip through the whole workout.','A more visual template editor. Every exercise shows its moving how-to demo with a short form cue, so you know exactly what it is. Tap the demo for the full how-to. A summary at the top updates as you edit.','When you add exercises, tap the ⓘ next to any of them to see how it\'s done before you add it.'];
 let updAt=0,updShown=false;
 async function checkUpdate(force){if(updShown||!navigator.onLine||location.protocol!=='https:'&&!force)return;if(!force&&Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('./index.html?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV)showUpdate(m[1])}catch(e){}}
