@@ -218,9 +218,9 @@ nav.tabs a[aria-current=page]{color:var(--acc)}
 /* bars */
 .bars{display:grid;gap:8px}
 .br{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px}
-.bars.tap{gap:0}.bars.tap .br{grid-template-columns:92px minmax(0,1fr) 30px 16px;gap:8px}.br>svg{color:var(--mut)}
+.bars.tap{gap:0}.bars.tap .br{grid-template-columns:92px minmax(0,1fr) 30px 16px;gap:8px}.br>svg{color:var(--mut);opacity:.5}
 @media(max-width:420px){.bars.tap .br{grid-template-columns:80px minmax(0,1fr) 28px 16px}}
-.taphint{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px;padding:9px 12px;border-radius:12px;background:var(--accs);font-size:13px;font-weight:600;line-height:1.4}.taphint svg{flex:none;color:var(--acc);margin-top:1px}button.br{width:100%;background:none;border:0;padding:7px 0;color:inherit;font-family:inherit;text-align:left;cursor:pointer}button.br:active{opacity:.6}
+button.br{width:100%;background:none;border:0;padding:7px 0;color:inherit;font-family:inherit;text-align:left;cursor:pointer}button.br:active{opacity:.6}
 .mdx{background:none;border:0;padding:0;color:var(--blue);font:inherit;text-align:left;cursor:pointer}
 .mds{display:flex;flex-direction:column;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;margin-top:8px;color:inherit;font:inherit;cursor:pointer}
 .br .t{height:14px;border-radius:7px;background:var(--card2);overflow:hidden;position:relative}
@@ -276,7 +276,7 @@ svg.ch{width:100%;height:180px;display:block}
 <div id="rest" hidden></div>
 <div id="sheets"></div>
 <script>
-const APPV='2.23.3 · Dec 31';
+const APPV='2.23.4 · Dec 31';
 {
 'use strict';
 /* ---------- icons ---------- */
@@ -1881,7 +1881,7 @@ function vProgress(){
   const bw=live('body').sort((a,b)=>a.ts-b.ts);
   return `<div class="wrap"><h1 style="margin-top:28px">Progress</h1>
   <div class="sec"><h2>Workouts per week</h2></div><div class="card"><div class="vb">${weeks.map(w=>`<div><span>${w.n||''}</span><i class="${w.n?'':'z'}" style="height:${Math.max(3,w.n/mx*100)}px"></i><span>${new Date(w.s).toLocaleDateString(undefined,{month:'numeric',day:'numeric'})}</span></div>`).join('')}</div></div>
-  <div class="sec"><h2>Sets per muscle, last 7 days</h2></div><div class="card"><p class="xs mut" style="margin:0 0 8px">The dashed line marks 10 hard sets a week, a solid target for growth.</p><p class="taphint">${I('info',16)}<span>Tap any bar to see the workouts and exercises behind it from the last 7 days.</span></p><div class="bars tap">${mlist.map(m=>`<button class="br" data-a="musDetail" data-id="${m}" aria-label="${m}: ${plural(ms[m]||0,'set')}. Show details"><span>${m}</span><span class="t"><i style="width:${(ms[m]||0)/mm*100}%"></i><s style="left:${10/mm*100}%"></s></span><b>${ms[m]||0}</b>${I('chev',16)}</button>`).join('')}</div></div>
+  <div class="sec"><h2>Sets per muscle, last 7 days</h2></div><div class="card"><p class="xs mut" style="margin:0 0 6px">The dashed line marks 10 hard sets a week, a solid target for growth. Tap a bar to see the workouts behind it.</p><div class="bars tap">${mlist.map(m=>`<button class="br" data-a="musDetail" data-id="${m}" aria-label="${m}: ${plural(ms[m]||0,'set')}. Show details"><span>${m}</span><span class="t"><i style="width:${(ms[m]||0)/mm*100}%"></i><s style="left:${10/mm*100}%"></s></span><b>${ms[m]||0}</b>${I('chev',16)}</button>`).join('')}</div></div>
   <div class="sec"><h2>Strength</h2></div><div class="card">${strengthCard(done,st)}</div>
   <div class="sec"><h2>Body weight</h2></div><div class="card"><form class="row" data-form="bw"><input class="in" name="v" inputmode="decimal" placeholder="Today's weight (${ST().unit})" aria-label="Body weight"><button class="btn pri">Log</button></form>
   ${bw.length>1?'<svg class="ch" id="chBw" style="margin-top:12px"></svg>':''}${bw.length?`<table class="tbl" style="margin-top:8px"><tbody>${bw.slice(-5).reverse().map(b=>`<tr><td>${dayName(b.ts)}</td><td><b>${fw(b.v)}</b> ${ST().unit}</td><td style="text-align:right"><button class="ib" data-a="bwDel" data-id="${b.id}" aria-label="Delete">${I('x',18)}</button></td></tr>`).join('')}</tbody></table>`:''}</div></div>`;
